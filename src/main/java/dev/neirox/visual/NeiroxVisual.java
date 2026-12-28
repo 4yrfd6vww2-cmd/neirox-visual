@@ -37,7 +37,7 @@ public class NeiroxVisual implements ClientModInitializer {
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (autoSprint && client.player != null && client.options.keyForward.isPressed()
-                && !client.options.keySneak.isPressed() && client.player.canSprint()) {
+                && !client.options.keySneak.isPressed()) {
                 client.player.setSprinting(true);
             }
             while (menuKey.wasPressed()) {
