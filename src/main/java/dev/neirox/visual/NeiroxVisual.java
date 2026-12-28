@@ -14,6 +14,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Properties;
 
 public class NeiroxVisual implements ClientModInitializer {
@@ -27,10 +30,12 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int espColorMode = 0;
     public static KeyBinding menuKey;
     private static Path configPath;
+    private static Path cfgDirectory;
 
     @Override
     public void onInitializeClient() {
         configPath = FabricLoader.getInstance().getConfigDir().resolve("neirox-visual.properties");
+        cfgDirectory = FabricLoader.getInstance().getGameDir().resolve("cfg");
         reloadConfig();
         WorldRenderEvents.AFTER_ENTITIES.register(NeiroxRenderer::render);
         HudRenderCallback.EVENT.register((matrices, tickDelta) -> NeiroxHud.render(matrices));
@@ -38,9 +43,7 @@ public class NeiroxVisual implements ClientModInitializer {
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (autoSprint && client.player != null && client.options.keyForward.isPressed()
-                && !client.options.keySneak.isPressed()) {
-                client.player.setSprinting(true);
-            }
+                && !client.options.keySneak.isPressed()) client.player.setSprinting(true);
             while (menuKey.wasPressed()) {
                 if (client.currentScreen instanceof VisualScreen) client.openScreen(null);
                 else if (client.currentScreen == null) client.openScreen(new VisualScreen());
@@ -48,7 +51,7 @@ public class NeiroxVisual implements ClientModInitializer {
         });
     }
 
-    public static void saveConfig() {
+    private static Properties captureSettings() {
         Properties p = new Properties();
         p.setProperty("fpsBoost", Boolean.toString(fpsBoost));
         p.setProperty("playerEsp", Boolean.toString(playerEsp));
@@ -69,8 +72,34 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("furnaceEsp", Boolean.toString(furnaceEsp));
         p.setProperty("espDistance", Integer.toString(espDistance));
         p.setProperty("espColorMode", Integer.toString(espColorMode));
+        return p;
+    }
+
+    private static void applySettings(Properties p) {
+        fpsBoost = Boolean.parseBoolean(p.getProperty("fpsBoost", "false"));
+        playerEsp = Boolean.parseBoolean(p.getProperty("playerEsp", "false"));
+        mobEsp = Boolean.parseBoolean(p.getProperty("mobEsp", "false"));
+        blockEsp = Boolean.parseBoolean(p.getProperty("blockEsp", "false"));
+        motionBlur = Boolean.parseBoolean(p.getProperty("motionBlur", "false"));
+        worldStretch = Boolean.parseBoolean(p.getProperty("worldStretch", "false"));
+        espThroughWalls = Boolean.parseBoolean(p.getProperty("espThroughWalls", "false"));
+        hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
+        coordinatesHud = Boolean.parseBoolean(p.getProperty("coordinatesHud", "true"));
+        fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
+        autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
+        showNametags = Boolean.parseBoolean(p.getProperty("showNametags", "true"));
+        showHealth = Boolean.parseBoolean(p.getProperty("showHealth", "true"));
+        showDistance = Boolean.parseBoolean(p.getProperty("showDistance", "true"));
+        chestEsp = Boolean.parseBoolean(p.getProperty("chestEsp", "true"));
+        bedEsp = Boolean.parseBoolean(p.getProperty("bedEsp", "true"));
+        furnaceEsp = Boolean.parseBoolean(p.getProperty("furnaceEsp", "true"));
+        espDistance = Math.max(8, Math.min(256, Integer.parseInt(p.getProperty("espDistance", "64"))));
+        espColorMode = Math.floorMod(Integer.parseInt(p.getProperty("espColorMode", "0")), 3);
+    }
+
+    public static void saveConfig() {
         try (OutputStream out = Files.newOutputStream(configPath)) {
-            p.store(out, "NEIROX VISUAL settings");
+            captureSettings().store(out, "NEIROX VISUAL settings");
         } catch (Exception e) {
             System.err.println("[NEIROX] Could not save config: " + e.getMessage());
         }
@@ -78,31 +107,78 @@ public class NeiroxVisual implements ClientModInitializer {
 
     public static void reloadConfig() {
         if (configPath == null || !Files.exists(configPath)) return;
-        Properties p = new Properties();
         try (InputStream in = Files.newInputStream(configPath)) {
+            Properties p = new Properties();
             p.load(in);
-            fpsBoost = Boolean.parseBoolean(p.getProperty("fpsBoost", "false"));
-            playerEsp = Boolean.parseBoolean(p.getProperty("playerEsp", "false"));
-            mobEsp = Boolean.parseBoolean(p.getProperty("mobEsp", "false"));
-            blockEsp = Boolean.parseBoolean(p.getProperty("blockEsp", "false"));
-            motionBlur = Boolean.parseBoolean(p.getProperty("motionBlur", "false"));
-            worldStretch = Boolean.parseBoolean(p.getProperty("worldStretch", "false"));
-            espThroughWalls = Boolean.parseBoolean(p.getProperty("espThroughWalls", "false"));
-            hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
-            coordinatesHud = Boolean.parseBoolean(p.getProperty("coordinatesHud", "true"));
-            fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
-            autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
-            showNametags = Boolean.parseBoolean(p.getProperty("showNametags", "true"));
-            showHealth = Boolean.parseBoolean(p.getProperty("showHealth", "true"));
-            showDistance = Boolean.parseBoolean(p.getProperty("showDistance", "true"));
-            chestEsp = Boolean.parseBoolean(p.getProperty("chestEsp", "true"));
-            bedEsp = Boolean.parseBoolean(p.getProperty("bedEsp", "true"));
-            furnaceEsp = Boolean.parseBoolean(p.getProperty("furnaceEsp", "true"));
-            espDistance = Math.max(8, Math.min(256, Integer.parseInt(p.getProperty("espDistance", "64"))));
-            espColorMode = Math.floorMod(Integer.parseInt(p.getProperty("espColorMode", "0")), 3);
+            applySettings(p);
         } catch (Exception e) {
             System.err.println("[NEIROX] Could not load config: " + e.getMessage());
         }
+    }
+
+    public static List<String> listCfgs() {
+        try {
+            Files.createDirectories(cfgDirectory);
+            List<String> names = new ArrayList<>();
+            try (java.util.stream.Stream<Path> files = Files.list(cfgDirectory)) {
+                files.filter(Files::isRegularFile).filter(path -> path.getFileName().toString().endsWith(".cfg"))
+                    .forEach(path -> names.add(path.getFileName().toString().substring(0,
+                        path.getFileName().toString().length() - 4)));
+            }
+            Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
+            return names;
+        } catch (Exception e) {
+            System.err.println("[NEIROX] Could not list cfg files: " + e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    public static String createCfg() {
+        try {
+            Files.createDirectories(cfgDirectory);
+            int number = 1;
+            String name;
+            do { name = "CFG_" + number++; } while (Files.exists(cfgDirectory.resolve(name + ".cfg")));
+            saveCfg(name);
+            return name;
+        } catch (Exception e) {
+            System.err.println("[NEIROX] Could not create cfg: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static boolean saveCfg(String name) {
+        if (!isValidCfgName(name)) return false;
+        try {
+            Files.createDirectories(cfgDirectory);
+            try (OutputStream out = Files.newOutputStream(cfgDirectory.resolve(name + ".cfg"))) {
+                captureSettings().store(out, "NEIROX VISUAL profile: " + name);
+            }
+            return true;
+        } catch (Exception e) {
+            System.err.println("[NEIROX] Could not save cfg: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean loadCfg(String name) {
+        if (!isValidCfgName(name)) return false;
+        Path file = cfgDirectory.resolve(name + ".cfg").normalize();
+        if (!file.getParent().equals(cfgDirectory.normalize()) || !Files.isRegularFile(file)) return false;
+        try (InputStream in = Files.newInputStream(file)) {
+            Properties p = new Properties();
+            p.load(in);
+            applySettings(p);
+            saveConfig();
+            return true;
+        } catch (Exception e) {
+            System.err.println("[NEIROX] Could not load cfg: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private static boolean isValidCfgName(String name) {
+        return name != null && name.matches("[A-Za-z0-9_-]{1,32}");
     }
 
     public static void toggleFpsBoost() {
