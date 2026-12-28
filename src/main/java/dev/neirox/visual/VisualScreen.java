@@ -41,7 +41,7 @@ public class VisualScreen extends Screen {
                 break;
             case 1:
                 option(x,y,w,"FPS BOOST",NeiroxVisual.fpsBoost,NeiroxVisual::toggleFpsBoost);
-                addButton(new ButtonWidget(x+w+gap,y,164,36,new LiteralText("WORLD STRETCH - WIP"),b->{}));
+                option(x+w+gap,y,w,"WORLD STRETCH",NeiroxVisual.worldStretch,()->NeiroxVisual.worldStretch=!NeiroxVisual.worldStretch);
                 break;
             case 2:
                 addButton(new ButtonWidget(x,y,340,30,new LiteralText("VISUAL EFFECTS ARE BEING IMPLEMENTED"),b->{}));
