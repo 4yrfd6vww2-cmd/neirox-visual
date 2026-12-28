@@ -100,12 +100,16 @@ public class VisualScreen extends Screen {
         addButton(new ButtonWidget(x + 176, navY, 164, 22, new LiteralText("NEXT >"),
             b -> { cfgPage = Math.min(pageCount - 1, cfgPage + 1); init(); }));
         int actionY = y + 133;
-        addButton(new ButtonWidget(x, actionY, 164, 27, new LiteralText("SAVE CFG"),
+        addButton(new ButtonWidget(x, actionY, 164, 27, new LiteralText("CREATE CFG"),
             b -> { String created = NeiroxVisual.createCfg(); if (created != null) { selectedCfg = created; cfgPage = Math.max(0, (NeiroxVisual.listCfgs().size() - 1) / 4); } init(); }));
-        addButton(new ButtonWidget(x + 176, actionY, 164, 27, new LiteralText("LOAD CFG"),
+        addButton(new ButtonWidget(x + 176, actionY, 164, 27, new LiteralText("SAVE SELECTED"),
+            b -> { if (selectedCfg != null) NeiroxVisual.saveCfg(selectedCfg); init(); }));
+        addButton(new ButtonWidget(x, actionY + 35, 164, 27, new LiteralText("LOAD SELECTED"),
             b -> { if (selectedCfg != null) { NeiroxVisual.loadCfg(selectedCfg); init(); } }));
-        addButton(new ButtonWidget(x, actionY + 35, 340, 24, new LiteralText("SAVE CURRENT SETTINGS"),
+        addButton(new ButtonWidget(x + 176, actionY + 35, 164, 27, new LiteralText("SAVE SETTINGS"),
             b -> NeiroxVisual.saveConfig()));
+        addButton(new ButtonWidget(x, actionY + 70, 340, 24, new LiteralText("PROFILE FOLDER: .minecraft/cfg"),
+            b -> {})).active = false;
     }
 
     private void option(int x,int y,int w,String name,boolean enabled,Runnable action) {
