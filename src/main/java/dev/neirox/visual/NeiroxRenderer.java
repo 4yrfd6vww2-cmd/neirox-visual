@@ -28,7 +28,7 @@ public final class NeiroxRenderer {
         if (context.world() == null || context.camera() == null || context.consumers() == null) return;
 
         VertexConsumerProvider consumers = context.consumers();
-        VertexConsumer lines = consumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer lines = consumers.getBuffer(NeiroxVisual.espThroughWalls ? NeiroxRenderLayers.THROUGH_WALL_LINES : RenderLayer.getLines());
         Vec3d camera = context.camera().getPos();
 
         if (NeiroxVisual.playerEsp || NeiroxVisual.mobEsp) {
