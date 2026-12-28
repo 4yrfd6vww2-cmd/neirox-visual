@@ -69,10 +69,10 @@ public class VisualScreen extends Screen {
         fill(matrices,x,y,right,bottom,0xF20D0D13);
         fill(matrices,x+1,y+1,right-1,y+39,0xFF17131F);
         fill(matrices,x+130,y+42,x+131,bottom-12,0xFF30213F);
-        drawString(matrices,textRenderer,"NEIROX",x+16,y+10,0xFFFFFFFF);
-        drawString(matrices,textRenderer,"VISUAL",x+75,y+10,0xFFB36BFF);
-        drawString(matrices,textRenderer,TABS[activeTab],x+145,y+17,0xFFB36BFF);
-        drawString(matrices,textRenderer,"MINECRAFT 1.16.5  |  CLIENT",x+16,bottom-17,0xFF777481);
+        textRenderer.draw(matrices,"NEIROX",x+16,y+10,0xFFFFFFFF);
+        textRenderer.draw(matrices,"VISUAL",x+75,y+10,0xFFB36BFF);
+        textRenderer.draw(matrices,TABS[activeTab],x+145,y+17,0xFFB36BFF);
+        textRenderer.draw(matrices,"MINECRAFT 1.16.5  |  CLIENT",x+16,bottom-17,0xFF777481);
         super.render(matrices,mouseX,mouseY,delta);
     }
 }
