@@ -23,12 +23,12 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
     public static boolean motionBlur = false, worldStretch = false, espThroughWalls = false;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
-    public static boolean autoSprint = false, reduceParticles = false, toggleSneak = false;
+    public static boolean autoSprint = false, reduceParticles = false;
     public static boolean showNametags = true, showHealth = true, showDistance = true;
     public static boolean chestEsp = true, bedEsp = true, furnaceEsp = true;
     public static int espDistance = 64;
     public static int espColorMode = 0;
-    public static KeyBinding menuKey, toggleSneakKey;
+    public static KeyBinding menuKey;
     private static Path configPath;
     private static Path cfgDirectory;
 
@@ -41,15 +41,9 @@ public class NeiroxVisual implements ClientModInitializer {
         HudRenderCallback.EVENT.register((matrices, tickDelta) -> NeiroxHud.render(matrices));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
-        toggleSneakKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.neirox_visual.toggle_sneak", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (autoSprint && client.player != null && client.options.keyForward.isPressed()
                 && !client.options.keySneak.isPressed()) client.player.setSprinting(true);
-            while (toggleSneakKey.wasPressed()) toggleSneak = !toggleSneak;
-            if (client.player != null && client.currentScreen == null) {
-                client.options.keySneak.setPressed(toggleSneak || client.options.keySneak.isPressed());
-            }
             while (menuKey.wasPressed()) {
                 if (client.currentScreen instanceof VisualScreen) client.openScreen(null);
                 else if (client.currentScreen == null) client.openScreen(new VisualScreen());
@@ -71,7 +65,6 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("fpsHud", Boolean.toString(fpsHud));
         p.setProperty("autoSprint", Boolean.toString(autoSprint));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
-        p.setProperty("toggleSneak", Boolean.toString(toggleSneak));
         p.setProperty("showNametags", Boolean.toString(showNametags));
         p.setProperty("showHealth", Boolean.toString(showHealth));
         p.setProperty("showDistance", Boolean.toString(showDistance));
@@ -96,7 +89,6 @@ public class NeiroxVisual implements ClientModInitializer {
         fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
         autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
         reduceParticles = Boolean.parseBoolean(p.getProperty("reduceParticles", "false"));
-        toggleSneak = Boolean.parseBoolean(p.getProperty("toggleSneak", "false"));
         showNametags = Boolean.parseBoolean(p.getProperty("showNametags", "true"));
         showHealth = Boolean.parseBoolean(p.getProperty("showHealth", "true"));
         showDistance = Boolean.parseBoolean(p.getProperty("showDistance", "true"));
