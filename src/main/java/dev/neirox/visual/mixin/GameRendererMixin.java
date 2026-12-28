@@ -1,6 +1,7 @@
 package dev.neirox.visual.mixin;
 
 import dev.neirox.visual.NeiroxVisual;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.util.math.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,8 +11,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
-    @Inject(method = "getBasicProjectionMatrix(D)Lnet/minecraft/util/math/Matrix4f;", at = @At("RETURN"), cancellable = true)
-    private void neirox$stretchWorldProjection(double fov, CallbackInfoReturnable<Matrix4f> cir) {
+    @Inject(
+        method = "getBasicProjectionMatrix(Lnet/minecraft/client/render/Camera;FZ)Lnet/minecraft/util/math/Matrix4f;",
+        at = @At("RETURN"),
+        cancellable = true
+    )
+    private void neirox$stretchWorldProjection(Camera camera, float tickDelta, boolean changingFov,
+                                                CallbackInfoReturnable<Matrix4f> cir) {
         if (!NeiroxVisual.worldStretch) return;
 
         Matrix4f projection = cir.getReturnValue().copy();
