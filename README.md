@@ -18,11 +18,11 @@ A client-side Fabric mod project for Minecraft Java 1.16.5.
 - Auto Sprint and Omni Sprint toggles.
 - Fullbright with original gamma restoration and No Hurt Camera.
 - Reduced decorative particles.
-- Multiple named CFG profiles with paging, save and load.
-- Save and reload settings.
+- Multiple named CFG profiles with paging, create, overwrite, load, and persistent settings.
+- Temporal Motion Blur shader effect with adjustable 0–90% intensity (requires Satin, bundled with the mod).
 
 ## Still in development
-- Motion Blur and additional visual effects.
+- Additional visual effects beyond Motion Blur.
 - In-game verification of ESP, World Stretch, Fullbright, and movement options.
 - Health and distance integrated directly into 3D nameplates (currently available in the HUD list).
 
