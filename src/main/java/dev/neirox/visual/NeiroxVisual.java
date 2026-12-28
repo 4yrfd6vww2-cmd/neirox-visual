@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -18,6 +19,7 @@ import java.util.Properties;
 public class NeiroxVisual implements ClientModInitializer {
     public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
     public static boolean motionBlur = false, worldStretch = false;
+    public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
     public static boolean showNametags = true, showHealth = true, showDistance = true;
     public static boolean chestEsp = true, bedEsp = true, furnaceEsp = true;
     public static int espDistance = 64;
@@ -29,6 +31,7 @@ public class NeiroxVisual implements ClientModInitializer {
         configPath = FabricLoader.getInstance().getConfigDir().resolve("neirox-visual.properties");
         reloadConfig();
         WorldRenderEvents.AFTER_ENTITIES.register(NeiroxRenderer::render);
+        HudRenderCallback.EVENT.register((matrices, tickDelta) -> NeiroxHud.render(matrices));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -47,6 +50,9 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("blockEsp", Boolean.toString(blockEsp));
         p.setProperty("motionBlur", Boolean.toString(motionBlur));
         p.setProperty("worldStretch", Boolean.toString(worldStretch));
+        p.setProperty("hudEnabled", Boolean.toString(hudEnabled));
+        p.setProperty("coordinatesHud", Boolean.toString(coordinatesHud));
+        p.setProperty("fpsHud", Boolean.toString(fpsHud));
         p.setProperty("showNametags", Boolean.toString(showNametags));
         p.setProperty("showHealth", Boolean.toString(showHealth));
         p.setProperty("showDistance", Boolean.toString(showDistance));
@@ -72,6 +78,9 @@ public class NeiroxVisual implements ClientModInitializer {
             blockEsp = Boolean.parseBoolean(p.getProperty("blockEsp", "false"));
             motionBlur = Boolean.parseBoolean(p.getProperty("motionBlur", "false"));
             worldStretch = Boolean.parseBoolean(p.getProperty("worldStretch", "false"));
+            hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
+            coordinatesHud = Boolean.parseBoolean(p.getProperty("coordinatesHud", "true"));
+            fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
             showNametags = Boolean.parseBoolean(p.getProperty("showNametags", "true"));
             showHealth = Boolean.parseBoolean(p.getProperty("showHealth", "true"));
             showDistance = Boolean.parseBoolean(p.getProperty("showDistance", "true"));
