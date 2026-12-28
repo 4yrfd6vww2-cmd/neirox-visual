@@ -28,6 +28,7 @@ public class VisualScreen extends Screen {
         switch (activeTab) {
             case 0:
                 option(x,y,w,"PLAYER ESP",NeiroxVisual.playerEsp,()->NeiroxVisual.playerEsp=!NeiroxVisual.playerEsp);
+                option(x+w+gap,y,w,"THROUGH WALLS",NeiroxVisual.espThroughWalls,()->NeiroxVisual.espThroughWalls=!NeiroxVisual.espThroughWalls);
                 option(x+w+gap,y,w,"MOB ESP",NeiroxVisual.mobEsp,()->NeiroxVisual.mobEsp=!NeiroxVisual.mobEsp);
                 option(x,y+48,w,"BLOCK ESP",NeiroxVisual.blockEsp,()->NeiroxVisual.blockEsp=!NeiroxVisual.blockEsp);
                 option(x+w+gap,y+48,w,"NAMETAGS",NeiroxVisual.showNametags,()->NeiroxVisual.showNametags=!NeiroxVisual.showNametags);
