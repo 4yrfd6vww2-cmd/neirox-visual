@@ -13,7 +13,8 @@ public class VisualScreen extends Screen {
 
     @Override
     protected void init() {
-        clearChildren();
+        this.buttons.clear();
+        this.children.clear();
         int panelX = width / 2 - 245, panelY = height / 2 - 150;
         int sideX = panelX + 12, tabY = panelY + 48;
         for (int i = 0; i < TABS.length; i++) {
