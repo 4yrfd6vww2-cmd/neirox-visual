@@ -10,6 +10,7 @@ archivesBaseName = 'neirox-visual'
 repositories {
     mavenCentral()
     maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.ladysnake.org/releases' }
 }
 
 dependencies {
@@ -17,6 +18,8 @@ dependencies {
     mappings 'net.fabricmc:yarn:1.16.5+build.10:v2'
     modImplementation 'net.fabricmc:fabric-loader:0.14.25'
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.42.0+1.16'
+    modImplementation 'io.github.ladysnake:Satin:1.5.1'
+    include 'io.github.ladysnake:Satin:1.5.1'
 }
 
 java {
