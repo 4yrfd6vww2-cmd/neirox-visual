@@ -16,7 +16,7 @@ public class ParticleManagerMixin {
     private void neirox$reduceCosmeticParticles(ParticleEffect parameters, double x, double y, double z,
                                                 double velocityX, double velocityY, double velocityZ,
                                                 CallbackInfoReturnable<Particle> cir) {
-        if (!NeiroxVisual.fpsBoost) return;
+        if (!NeiroxVisual.fpsBoost && !NeiroxVisual.reduceParticles) return;
 
         // Keep combat and gameplay feedback; remove only decorative ambient effects.
         if (parameters.getType() == ParticleTypes.AMBIENT_ENTITY_EFFECT
