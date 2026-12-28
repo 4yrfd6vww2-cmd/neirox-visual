@@ -51,9 +51,12 @@ public class VisualScreen extends Screen {
                 option(x+w+gap,y,w,"WORLD STRETCH",NeiroxVisual.worldStretch,()->NeiroxVisual.worldStretch=!NeiroxVisual.worldStretch);
                 break;
             case 2:
-                ButtonWidget blurStatus = new ButtonWidget(x,y,340,30,new LiteralText("MOTION BLUR  [IN DEVELOPMENT]"),b->{});
-                blurStatus.active = false;
-                addButton(blurStatus);
+                option(x,y,w,"MOTION BLUR",NeiroxVisual.motionBlur,()->NeiroxVisual.motionBlur=!NeiroxVisual.motionBlur);
+                addButton(new ButtonWidget(x+w+gap,y,164,36,
+                    new LiteralText("INTENSITY: "+NeiroxVisual.motionBlurStrength+"%"),
+                    b->{NeiroxVisual.motionBlurStrength=NeiroxVisual.motionBlurStrength>=90?0:NeiroxVisual.motionBlurStrength+10;NeiroxVisual.saveConfig();init();}));
+                addButton(new ButtonWidget(x,y+48,340,24,new LiteralText("TEMPORAL BLEND  |  0-90%"),
+                    b->{})).active = false;
                 break;
             case 3:
                 option(x,y,w,"AUTO SPRINT",NeiroxVisual.autoSprint,()->NeiroxVisual.autoSprint=!NeiroxVisual.autoSprint);
