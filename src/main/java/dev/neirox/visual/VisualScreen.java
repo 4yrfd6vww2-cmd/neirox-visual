@@ -33,18 +33,18 @@ public class VisualScreen extends Screen {
                 option(x+w+gap,y+48,w,"NAMETAGS",NeiroxVisual.showNametags,()->NeiroxVisual.showNametags=!NeiroxVisual.showNametags);
                 option(x,y+96,w,"HEALTH DISPLAY",NeiroxVisual.showHealth,()->NeiroxVisual.showHealth=!NeiroxVisual.showHealth);
                 option(x+w+gap,y+96,w,"DISTANCE",NeiroxVisual.showDistance,()->NeiroxVisual.showDistance=!NeiroxVisual.showDistance);
-                addButton(new ButtonWidget(x,y+144,340,20,new LiteralText("ESP DISTANCE: "+NeiroxVisual.espDistance+" BLOCKS"),
+                option(x,y+144,w,"CHEST ESP",NeiroxVisual.chestEsp,()->NeiroxVisual.chestEsp=!NeiroxVisual.chestEsp);
+                option(x+w+gap,y+144,w,"BED ESP",NeiroxVisual.bedEsp,()->NeiroxVisual.bedEsp=!NeiroxVisual.bedEsp);
+                option(x,y+192,w,"FURNACE ESP",NeiroxVisual.furnaceEsp,()->NeiroxVisual.furnaceEsp=!NeiroxVisual.furnaceEsp);
+                addButton(new ButtonWidget(x+w+gap,y+192,164,20,new LiteralText("RANGE: "+NeiroxVisual.espDistance+" BLOCKS"),
                     b->{NeiroxVisual.espDistance=NeiroxVisual.espDistance>=256?16:NeiroxVisual.espDistance+16;NeiroxVisual.saveConfig();init();}));
                 break;
             case 1:
                 option(x,y,w,"FPS BOOST",NeiroxVisual.fpsBoost,NeiroxVisual::toggleFpsBoost);
-                option(x+w+gap,y,w,"WORLD STRETCH",NeiroxVisual.worldStretch,()->NeiroxVisual.worldStretch=!NeiroxVisual.worldStretch);
+                addButton(new ButtonWidget(x+w+gap,y,164,36,new LiteralText("WORLD STRETCH - WIP"),b->{}));
                 break;
             case 2:
-                option(x,y,w,"MOTION BLUR",NeiroxVisual.motionBlur,()->NeiroxVisual.motionBlur=!NeiroxVisual.motionBlur);
-                option(x+w+gap,y,w,"CHEST HIGHLIGHT",NeiroxVisual.chestEsp,()->NeiroxVisual.chestEsp=!NeiroxVisual.chestEsp);
-                option(x,y+48,w,"BED HIGHLIGHT",NeiroxVisual.bedEsp,()->NeiroxVisual.bedEsp=!NeiroxVisual.bedEsp);
-                option(x+w+gap,y+48,w,"FURNACE HIGHLIGHT",NeiroxVisual.furnaceEsp,()->NeiroxVisual.furnaceEsp=!NeiroxVisual.furnaceEsp);
+                addButton(new ButtonWidget(x,y,340,30,new LiteralText("VISUAL EFFECTS ARE BEING IMPLEMENTED"),b->{}));
                 break;
             case 3:
                 option(x,y,w,"AUTO SPRINT",NeiroxVisual.autoSprint,()->NeiroxVisual.autoSprint=!NeiroxVisual.autoSprint);
