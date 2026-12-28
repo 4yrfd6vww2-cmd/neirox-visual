@@ -2,6 +2,8 @@ package dev.neirox.visual.mixin;
 
 import dev.neirox.visual.NeiroxVisual;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.util.math.MatrixStack;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.util.math.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,6 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+    @Inject(method = "bobViewWhenHurt(Lnet/minecraft/client/util/math/MatrixStack;F)V", at = @At("HEAD"), cancellable = true)
+    private void neirox$disableHurtCamera(MatrixStack matrices, float tickDelta, CallbackInfo ci) {
+        if (NeiroxVisual.noHurtCamera) ci.cancel();
+    }
+
     @Inject(
         method = "getBasicProjectionMatrix(Lnet/minecraft/client/render/Camera;FZ)Lnet/minecraft/util/math/Matrix4f;",
         at = @At("RETURN"),
