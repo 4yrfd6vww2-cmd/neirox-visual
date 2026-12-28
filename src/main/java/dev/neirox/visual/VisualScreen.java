@@ -58,6 +58,7 @@ public class VisualScreen extends Screen {
                 break;
             case 5:
                 option(x,y,w,"REDUCE PARTICLES",NeiroxVisual.reduceParticles,()->NeiroxVisual.reduceParticles=!NeiroxVisual.reduceParticles);
+                option(x+w+gap,y,w,"FULLBRIGHT",NeiroxVisual.fullbright,()->NeiroxVisual.fullbright=!NeiroxVisual.fullbright);
                 addButton(new ButtonWidget(x,y+48,340,28,new LiteralText("OPEN CONFIG PROFILES"),b->{activeTab=6;init();}));
                 addButton(new ButtonWidget(x,y+88,340,28,new LiteralText("SAVE SETTINGS"),b->NeiroxVisual.saveConfig()));
                 break;
