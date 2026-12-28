@@ -78,7 +78,7 @@ public class VisualScreen extends Screen {
                 cfgControls(x,y);
                 break;
         }
-        addButton(new ButtonWidget(panelX+390,panelY+310,92,22,new LiteralText("CLOSE"),b->this.client.openScreen(null)));
+        addButton(new ButtonWidget(panelX+390,panelY+8,92,22,new LiteralText("CLOSE"),b->this.client.openScreen(null)));
     }
 
     private void cfgControls(int x, int y) {
