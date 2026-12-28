@@ -4,6 +4,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderPhase;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
@@ -20,6 +23,9 @@ import java.util.List;
 
 public final class NeiroxRenderer {
     private static final List<BlockPos> BLOCK_CACHE = new ArrayList<>();
+    private static final RenderLayer WALL_LINES = RenderLayer.of("neirox_wall_lines", VertexFormats.LINES,
+        VertexFormat.DrawMode.LINES, 256, false, false,
+        RenderLayer.MultiPhaseParameters.builder().depthTest(RenderPhaseAccessor.neirox$getAlwaysDepthTest()).build(false));
     private static long lastBlockScan = Long.MIN_VALUE;
     private static World cachedWorld;
     private NeiroxRenderer() {}
@@ -28,7 +34,7 @@ public final class NeiroxRenderer {
         if (context.world() == null || context.camera() == null || context.consumers() == null) return;
 
         VertexConsumerProvider consumers = context.consumers();
-        VertexConsumer lines = consumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer lines = consumers.getBuffer(NeiroxVisual.espThroughWalls ? WALL_LINES : RenderLayer.getLines());
         Vec3d camera = context.camera().getPos();
 
         if (NeiroxVisual.playerEsp || NeiroxVisual.mobEsp) {
