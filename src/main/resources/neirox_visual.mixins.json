@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "dev.neirox.visual.mixin",
   "compatibilityLevel": "JAVA_8",
-  "client": ["ParticleManagerMixin", "EntityRendererMixin"],
+  "client": ["ParticleManagerMixin", "EntityRendererMixin", "GameRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }
