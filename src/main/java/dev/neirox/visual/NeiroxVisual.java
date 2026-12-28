@@ -23,7 +23,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
     public static boolean motionBlur = false, worldStretch = false, espThroughWalls = false;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
-    public static boolean autoSprint = false, reduceParticles = false, fullbright = false;
+    public static boolean autoSprint = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
     private static double fullbrightRestoreGamma = 1.0;
     private static boolean fullbrightApplied = false;
     public static boolean showNametags = true, showHealth = true, showDistance = true;
@@ -80,6 +80,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("autoSprint", Boolean.toString(autoSprint));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
         p.setProperty("fullbright", Boolean.toString(fullbright));
+        p.setProperty("noHurtCamera", Boolean.toString(noHurtCamera));
         p.setProperty("fullbrightRestoreGamma", Double.toString(fullbrightRestoreGamma));
         p.setProperty("showNametags", Boolean.toString(showNametags));
         p.setProperty("showHealth", Boolean.toString(showHealth));
@@ -106,6 +107,7 @@ public class NeiroxVisual implements ClientModInitializer {
         autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
         reduceParticles = Boolean.parseBoolean(p.getProperty("reduceParticles", "false"));
         fullbright = Boolean.parseBoolean(p.getProperty("fullbright", "false"));
+        noHurtCamera = Boolean.parseBoolean(p.getProperty("noHurtCamera", "false"));
         fullbrightRestoreGamma = Math.max(0.0, Math.min(1.0, Double.parseDouble(p.getProperty("fullbrightRestoreGamma", "1.0"))));
         showNametags = Boolean.parseBoolean(p.getProperty("showNametags", "true"));
         showHealth = Boolean.parseBoolean(p.getProperty("showHealth", "true"));
