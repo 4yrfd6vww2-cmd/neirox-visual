@@ -4,6 +4,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
 
 public final class NeiroxHud {
+    private static long fpsWindowStart = System.currentTimeMillis();
+    private static int frames;
+    private static int measuredFps;
     private NeiroxHud() {}
 
     public static void render(MatrixStack matrices) {
@@ -11,9 +14,16 @@ public final class NeiroxHud {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.world == null || client.options.hudHidden) return;
 
+        frames++;
+        long now = System.currentTimeMillis();
+        if (now - fpsWindowStart >= 1000L) {
+            measuredFps = frames;
+            frames = 0;
+            fpsWindowStart = now;
+        }
         int y = 8;
         if (NeiroxVisual.fpsHud) {
-            client.textRenderer.draw(matrices, "NEIROX  |  FPS " + MinecraftClient.getCurrentFps(),
+            client.textRenderer.draw(matrices, "NEIROX  |  FPS " + measuredFps,
                 8.0F, y, 0xFFB36BFF);
             y += 12;
         }
