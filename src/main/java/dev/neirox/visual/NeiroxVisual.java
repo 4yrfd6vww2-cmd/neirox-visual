@@ -23,7 +23,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
     public static boolean motionBlur = false, worldStretch = false, espThroughWalls = false;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
-    public static boolean autoSprint = false;
+    public static boolean autoSprint = false, reduceParticles = false;
     public static boolean showNametags = true, showHealth = true, showDistance = true;
     public static boolean chestEsp = true, bedEsp = true, furnaceEsp = true;
     public static int espDistance = 64;
@@ -64,6 +64,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("coordinatesHud", Boolean.toString(coordinatesHud));
         p.setProperty("fpsHud", Boolean.toString(fpsHud));
         p.setProperty("autoSprint", Boolean.toString(autoSprint));
+        p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
         p.setProperty("showNametags", Boolean.toString(showNametags));
         p.setProperty("showHealth", Boolean.toString(showHealth));
         p.setProperty("showDistance", Boolean.toString(showDistance));
@@ -87,6 +88,7 @@ public class NeiroxVisual implements ClientModInitializer {
         coordinatesHud = Boolean.parseBoolean(p.getProperty("coordinatesHud", "true"));
         fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
         autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
+        reduceParticles = Boolean.parseBoolean(p.getProperty("reduceParticles", "false"));
         showNametags = Boolean.parseBoolean(p.getProperty("showNametags", "true"));
         showHealth = Boolean.parseBoolean(p.getProperty("showHealth", "true"));
         showDistance = Boolean.parseBoolean(p.getProperty("showDistance", "true"));
