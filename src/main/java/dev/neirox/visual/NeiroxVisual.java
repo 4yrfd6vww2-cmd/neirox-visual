@@ -15,18 +15,10 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 public class NeiroxVisual implements ClientModInitializer {
-    public static boolean fpsBoost = false;
-    public static boolean playerEsp = false;
-    public static boolean mobEsp = false;
-    public static boolean blockEsp = false;
-    public static boolean motionBlur = false;
-    public static boolean worldStretch = false;
-    public static boolean showNametags = true;
-    public static boolean showHealth = true;
-    public static boolean showDistance = true;
-    public static boolean chestEsp = true;
-    public static boolean bedEsp = true;
-    public static boolean furnaceEsp = true;
+    public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
+    public static boolean motionBlur = false, worldStretch = false;
+    public static boolean showNametags = true, showHealth = true, showDistance = true;
+    public static boolean chestEsp = true, bedEsp = true, furnaceEsp = true;
     public static int espDistance = 64;
     public static KeyBinding menuKey;
     private static Path configPath;
@@ -34,17 +26,13 @@ public class NeiroxVisual implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         configPath = FabricLoader.getInstance().getConfigDir().resolve("neirox-visual.properties");
-        loadConfig();
-
+        reloadConfig();
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.wasPressed()) {
-                if (client.currentScreen instanceof VisualScreen) {
-                    client.openScreen(null);
-                } else if (client.currentScreen == null) {
-                    client.openScreen(new VisualScreen());
-                }
+                if (client.currentScreen instanceof VisualScreen) client.openScreen(null);
+                else if (client.currentScreen == null) client.openScreen(new VisualScreen());
             }
         });
     }
@@ -71,7 +59,7 @@ public class NeiroxVisual implements ClientModInitializer {
         }
     }
 
-    private static void loadConfig() {
+    public static void reloadConfig() {
         if (configPath == null || !Files.exists(configPath)) return;
         Properties p = new Properties();
         try (InputStream in = Files.newInputStream(configPath)) {
