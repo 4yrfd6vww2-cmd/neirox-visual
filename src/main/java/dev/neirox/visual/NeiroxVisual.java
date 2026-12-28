@@ -23,7 +23,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean autoSprint = false;
     public static boolean showNametags = true, showHealth = true, showDistance = true;
     public static boolean chestEsp = true, bedEsp = true, furnaceEsp = true;
-    public static int espDistance = 64;
+    public static int espDistance = 64;\n    public static int espColorMode = 0;
     public static KeyBinding menuKey;
     private static Path configPath;
 
@@ -65,7 +65,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("chestEsp", Boolean.toString(chestEsp));
         p.setProperty("bedEsp", Boolean.toString(bedEsp));
         p.setProperty("furnaceEsp", Boolean.toString(furnaceEsp));
-        p.setProperty("espDistance", Integer.toString(espDistance));
+        p.setProperty("espDistance", Integer.toString(espDistance));\n        p.setProperty("espColorMode", Integer.toString(espColorMode));
         try (OutputStream out = Files.newOutputStream(configPath)) {
             p.store(out, "NEIROX VISUAL settings");
         } catch (Exception e) {
@@ -94,7 +94,7 @@ public class NeiroxVisual implements ClientModInitializer {
             chestEsp = Boolean.parseBoolean(p.getProperty("chestEsp", "true"));
             bedEsp = Boolean.parseBoolean(p.getProperty("bedEsp", "true"));
             furnaceEsp = Boolean.parseBoolean(p.getProperty("furnaceEsp", "true"));
-            espDistance = Math.max(8, Math.min(256, Integer.parseInt(p.getProperty("espDistance", "64"))));
+            espDistance = Math.max(8, Math.min(256, Integer.parseInt(p.getProperty("espDistance", "64"))));\n            espColorMode = Math.floorMod(Integer.parseInt(p.getProperty("espColorMode", "0")), 3);
         } catch (Exception e) {
             System.err.println("[NEIROX] Could not load config: " + e.getMessage());
         }
