@@ -22,6 +22,7 @@ import java.util.Properties;
 public class NeiroxVisual implements ClientModInitializer {
     public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
     public static boolean motionBlur = false, worldStretch = false, espThroughWalls = false;
+    public static int motionBlurStrength = 50;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
     public static boolean autoSprint = false, omniSprint = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
     private static double fullbrightRestoreGamma = 1.0;
@@ -41,6 +42,7 @@ public class NeiroxVisual implements ClientModInitializer {
         cfgDirectory = FabricLoader.getInstance().getGameDir().resolve("cfg");
         reloadConfig();
         WorldRenderEvents.AFTER_ENTITIES.register(NeiroxRenderer::render);
+        NeiroxMotionBlur.register();
         HudRenderCallback.EVENT.register((matrices, tickDelta) -> NeiroxHud.render(matrices));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
@@ -79,6 +81,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("mobEsp", Boolean.toString(mobEsp));
         p.setProperty("blockEsp", Boolean.toString(blockEsp));
         p.setProperty("motionBlur", Boolean.toString(motionBlur));
+        p.setProperty("motionBlurStrength", Integer.toString(motionBlurStrength));
         p.setProperty("worldStretch", Boolean.toString(worldStretch));
         p.setProperty("espThroughWalls", Boolean.toString(espThroughWalls));
         p.setProperty("hudEnabled", Boolean.toString(hudEnabled));
@@ -107,6 +110,7 @@ public class NeiroxVisual implements ClientModInitializer {
         mobEsp = Boolean.parseBoolean(p.getProperty("mobEsp", "false"));
         blockEsp = Boolean.parseBoolean(p.getProperty("blockEsp", "false"));
         motionBlur = Boolean.parseBoolean(p.getProperty("motionBlur", "false"));
+        motionBlurStrength = Math.max(0, Math.min(90, Integer.parseInt(p.getProperty("motionBlurStrength", "50"))));
         worldStretch = Boolean.parseBoolean(p.getProperty("worldStretch", "false"));
         espThroughWalls = Boolean.parseBoolean(p.getProperty("espThroughWalls", "false"));
         hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
