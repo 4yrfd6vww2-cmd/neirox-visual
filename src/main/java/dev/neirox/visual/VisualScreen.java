@@ -10,6 +10,7 @@ public class VisualScreen extends Screen {
     private static final String[] TABS = {"ESP", "GAME", "VISUALS", "MOVEMENT", "PLAYER", "MISC", "CONFIG"};
     private int activeTab = 0;
     private String selectedCfg;
+    private int cfgPage = 0;
 
     protected VisualScreen() { super(new LiteralText("NEIROX VISUAL")); }
 
@@ -82,17 +83,25 @@ public class VisualScreen extends Screen {
 
     private void cfgControls(int x, int y) {
         List<String> cfgs = NeiroxVisual.listCfgs();
+        int pageCount = Math.max(1, (cfgs.size() + 3) / 4);
+        cfgPage = Math.max(0, Math.min(cfgPage, pageCount - 1));
         if (selectedCfg == null && !cfgs.isEmpty()) selectedCfg = cfgs.get(0);
-        int visible = Math.min(5, cfgs.size());
+        int start = cfgPage * 4;
+        int visible = Math.min(4, Math.max(0, cfgs.size() - start));
         for (int i = 0; i < visible; i++) {
-            String name = cfgs.get(i);
-            addButton(new ButtonWidget(x, y + i * 27, 340, 23,
+            String name = cfgs.get(start + i);
+            addButton(new ButtonWidget(x, y + i * 25, 340, 22,
                 new LiteralText((name.equals(selectedCfg) ? "> " : "  ") + name),
                 b -> { selectedCfg = name; init(); }));
         }
-        int actionY = y + visible * 27 + 8;
+        int navY = y + 104;
+        addButton(new ButtonWidget(x, navY, 164, 22, new LiteralText("< PREVIOUS"),
+            b -> { cfgPage = Math.max(0, cfgPage - 1); init(); }));
+        addButton(new ButtonWidget(x + 176, navY, 164, 22, new LiteralText("NEXT >"),
+            b -> { cfgPage = Math.min(pageCount - 1, cfgPage + 1); init(); }));
+        int actionY = y + 133;
         addButton(new ButtonWidget(x, actionY, 164, 27, new LiteralText("SAVE CFG"),
-            b -> { String created = NeiroxVisual.createCfg(); if (created != null) selectedCfg = created; init(); }));
+            b -> { String created = NeiroxVisual.createCfg(); if (created != null) { selectedCfg = created; cfgPage = Math.max(0, (NeiroxVisual.listCfgs().size() - 1) / 4); } init(); }));
         addButton(new ButtonWidget(x + 176, actionY, 164, 27, new LiteralText("LOAD CFG"),
             b -> { if (selectedCfg != null) { NeiroxVisual.loadCfg(selectedCfg); init(); } }));
         addButton(new ButtonWidget(x, actionY + 35, 340, 24, new LiteralText("SAVE CURRENT SETTINGS"),
