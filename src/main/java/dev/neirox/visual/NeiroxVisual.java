@@ -18,7 +18,7 @@ import java.util.Properties;
 
 public class NeiroxVisual implements ClientModInitializer {
     public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
-    public static boolean motionBlur = false, worldStretch = false;
+    public static boolean motionBlur = false, worldStretch = false, espThroughWalls = false;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
     public static boolean autoSprint = false;
     public static boolean showNametags = true, showHealth = true, showDistance = true;
@@ -56,6 +56,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("blockEsp", Boolean.toString(blockEsp));
         p.setProperty("motionBlur", Boolean.toString(motionBlur));
         p.setProperty("worldStretch", Boolean.toString(worldStretch));
+        p.setProperty("espThroughWalls", Boolean.toString(espThroughWalls));
         p.setProperty("hudEnabled", Boolean.toString(hudEnabled));
         p.setProperty("coordinatesHud", Boolean.toString(coordinatesHud));
         p.setProperty("fpsHud", Boolean.toString(fpsHud));
@@ -86,6 +87,7 @@ public class NeiroxVisual implements ClientModInitializer {
             blockEsp = Boolean.parseBoolean(p.getProperty("blockEsp", "false"));
             motionBlur = Boolean.parseBoolean(p.getProperty("motionBlur", "false"));
             worldStretch = Boolean.parseBoolean(p.getProperty("worldStretch", "false"));
+            espThroughWalls = Boolean.parseBoolean(p.getProperty("espThroughWalls", "false"));
             hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
             coordinatesHud = Boolean.parseBoolean(p.getProperty("coordinatesHud", "true"));
             fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
