@@ -41,9 +41,13 @@ public final class NeiroxRenderer {
 
                 Box box = entity.getBoundingBox().offset(-camera.x, -camera.y, -camera.z).expand(0.04);
                 if (player) {
-                    WorldRenderer.drawBox(context.matrixStack(), lines, box, 0.68F, 0.32F, 1.0F, 0.95F);
+                    float[][] palette = {{0.68F, 0.32F, 1.0F}, {0.25F, 0.78F, 1.0F}, {0.30F, 0.95F, 0.55F}};
+                    float[] color = palette[NeiroxVisual.espColorMode];
+                    WorldRenderer.drawBox(context.matrixStack(), lines, box, color[0], color[1], color[2], 0.95F);
                 } else {
-                    WorldRenderer.drawBox(context.matrixStack(), lines, box, 1.0F, 0.55F, 0.20F, 0.90F);
+                    float[][] palette = {{1.0F, 0.55F, 0.20F}, {0.25F, 0.95F, 0.78F}, {1.0F, 0.78F, 0.22F}};
+                    float[] color = palette[NeiroxVisual.espColorMode];
+                    WorldRenderer.drawBox(context.matrixStack(), lines, box, color[0], color[1], color[2], 0.90F);
                 }
             }
         }
