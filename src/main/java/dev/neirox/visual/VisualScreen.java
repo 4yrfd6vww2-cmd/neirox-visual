@@ -4,10 +4,12 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
+import java.util.List;
 
 public class VisualScreen extends Screen {
     private static final String[] TABS = {"ESP", "GAME", "VISUALS", "MOVEMENT", "PLAYER", "MISC", "CONFIG"};
     private int activeTab = 0;
+    private String selectedCfg;
 
     protected VisualScreen() { super(new LiteralText("NEIROX VISUAL")); }
 
@@ -28,7 +30,6 @@ public class VisualScreen extends Screen {
         switch (activeTab) {
             case 0:
                 option(x,y,w,"PLAYER ESP",NeiroxVisual.playerEsp,()->NeiroxVisual.playerEsp=!NeiroxVisual.playerEsp);
-                option(x+w+gap,y,w,"THROUGH WALLS",NeiroxVisual.espThroughWalls,()->NeiroxVisual.espThroughWalls=!NeiroxVisual.espThroughWalls);
                 option(x+w+gap,y,w,"MOB ESP",NeiroxVisual.mobEsp,()->NeiroxVisual.mobEsp=!NeiroxVisual.mobEsp);
                 option(x,y+48,w,"BLOCK ESP",NeiroxVisual.blockEsp,()->NeiroxVisual.blockEsp=!NeiroxVisual.blockEsp);
                 option(x+w+gap,y+48,w,"NAMETAGS",NeiroxVisual.showNametags,()->NeiroxVisual.showNametags=!NeiroxVisual.showNametags);
@@ -63,11 +64,31 @@ public class VisualScreen extends Screen {
                 option(x,y+48,w,"COORDINATES",NeiroxVisual.coordinatesHud,()->NeiroxVisual.coordinatesHud=!NeiroxVisual.coordinatesHud);
                 break;
             default:
-                addButton(new ButtonWidget(x,y,164,28,new LiteralText("SAVE CONFIG"),b->NeiroxVisual.saveConfig()));
-                addButton(new ButtonWidget(x+w+gap,y,164,28,new LiteralText("RELOAD CONFIG"),b->{NeiroxVisual.reloadConfig();init();}));
+                cfgControls(x,y);
                 break;
         }
         addButton(new ButtonWidget(panelX+390,panelY+310,92,22,new LiteralText("CLOSE"),b->this.client.openScreen(null)));
+    }
+
+    private void cfgControls(int x, int y) {
+        List<String> cfgs = NeiroxVisual.listCfgs();
+        if (selectedCfg == null && !cfgs.isEmpty()) selectedCfg = cfgs.get(0);
+        textRenderer.draw(new MatrixStack(), "SAVED PROFILES", x, y - 18, 0xFFB36BFF);
+        int visible = Math.min(5, cfgs.size());
+        for (int i = 0; i < visible; i++) {
+            String name = cfgs.get(i);
+            addButton(new ButtonWidget(x, y + i * 27, 340, 23,
+                new LiteralText((name.equals(selectedCfg) ? "> " : "  ") + name),
+                b -> { selectedCfg = name; init(); }));
+        }
+        int actionY = y + visible * 27 + 8;
+        addButton(new ButtonWidget(x, actionY, 164, 27, new LiteralText("SAVE CFG"),
+            b -> { String created = NeiroxVisual.createCfg(); if (created != null) selectedCfg = created; init(); }));
+        addButton(new ButtonWidget(x + 176, actionY, 164, 27, new LiteralText("LOAD CFG"),
+            b -> { if (selectedCfg != null) { NeiroxVisual.loadCfg(selectedCfg); init(); } }));
+        addButton(new ButtonWidget(x, actionY + 35, 340, 24, new LiteralText("SAVE CURRENT SETTINGS"),
+            b -> NeiroxVisual.saveConfig()));
+        if (cfgs.isEmpty()) textRenderer.draw(new MatrixStack(), "No profiles yet - press SAVE CFG", x, y + 8, 0xFF9995A3);
     }
 
     private void option(int x,int y,int w,String name,boolean enabled,Runnable action) {
