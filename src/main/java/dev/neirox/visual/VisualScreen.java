@@ -43,6 +43,7 @@ public class VisualScreen extends Screen {
                 String[] colors = {"PURPLE", "CYAN", "GREEN"};
                 addButton(new ButtonWidget(x,y+220,340,20,new LiteralText("ESP COLOR: "+colors[NeiroxVisual.espColorMode]),
                     b->{NeiroxVisual.espColorMode=(NeiroxVisual.espColorMode+1)%3;NeiroxVisual.saveConfig();init();}));
+                option(x,y+248,340,"ESP THROUGH WALLS",NeiroxVisual.espThroughWalls,()->NeiroxVisual.espThroughWalls=!NeiroxVisual.espThroughWalls);
                 break;
             case 1:
                 option(x,y,w,"FPS BOOST",NeiroxVisual.fpsBoost,NeiroxVisual::toggleFpsBoost);
