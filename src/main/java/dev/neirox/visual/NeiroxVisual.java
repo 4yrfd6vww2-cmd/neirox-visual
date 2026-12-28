@@ -26,6 +26,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean autoSprint = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
     private static double fullbrightRestoreGamma = 1.0;
     private static boolean fullbrightApplied = false;
+    private static boolean fullbrightRestorePending = false;
     public static boolean showNametags = true, showHealth = true, showDistance = true;
     public static boolean chestEsp = true, bedEsp = true, furnaceEsp = true;
     public static int espDistance = 64;
@@ -47,9 +48,10 @@ public class NeiroxVisual implements ClientModInitializer {
             if (autoSprint && client.player != null && client.options.keyForward.isPressed()
                 && !client.options.keySneak.isPressed()) client.player.setSprinting(true);
             if (fullbright && !fullbrightApplied) {
-                fullbrightRestoreGamma = client.options.gamma;
+                if (!fullbrightRestorePending) fullbrightRestoreGamma = client.options.gamma;
                 client.options.gamma = 16.0;
                 fullbrightApplied = true;
+                fullbrightRestorePending = false;
                 saveConfig();
             } else if (!fullbright && fullbrightApplied) {
                 client.options.gamma = fullbrightRestoreGamma;
@@ -107,6 +109,7 @@ public class NeiroxVisual implements ClientModInitializer {
         autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
         reduceParticles = Boolean.parseBoolean(p.getProperty("reduceParticles", "false"));
         fullbright = Boolean.parseBoolean(p.getProperty("fullbright", "false"));
+        fullbrightRestorePending = fullbright;
         noHurtCamera = Boolean.parseBoolean(p.getProperty("noHurtCamera", "false"));
         fullbrightRestoreGamma = Math.max(0.0, Math.min(1.0, Double.parseDouble(p.getProperty("fullbrightRestoreGamma", "1.0"))));
         showNametags = Boolean.parseBoolean(p.getProperty("showNametags", "true"));
