@@ -11,6 +11,7 @@
   "depends": {
     "fabricloader": ">=0.12.0",
     "minecraft": "1.16.5",
-    "fabric": "*"
+    "fabric": "*",
+    "satin": "*"
   }
 }
