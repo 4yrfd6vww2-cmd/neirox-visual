@@ -159,7 +159,7 @@ public class NeiroxVisual implements ClientModInitializer {
             int number = 1;
             String name;
             do { name = "CFG_" + number++; } while (Files.exists(cfgDirectory.resolve(name + ".cfg")));
-            saveCfg(name);
+            if (!saveCfg(name)) return null;
             return name;
         } catch (Exception e) {
             System.err.println("[NEIROX] Could not create cfg: " + e.getMessage());
