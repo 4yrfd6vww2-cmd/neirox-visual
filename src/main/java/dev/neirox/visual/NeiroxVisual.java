@@ -23,7 +23,9 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
     public static boolean motionBlur = false, worldStretch = false, espThroughWalls = false;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
-    public static boolean autoSprint = false, reduceParticles = false;
+    public static boolean autoSprint = false, reduceParticles = false, fullbright = false;
+    private static double fullbrightRestoreGamma = 1.0;
+    private static boolean fullbrightApplied = false;
     public static boolean showNametags = true, showHealth = true, showDistance = true;
     public static boolean chestEsp = true, bedEsp = true, furnaceEsp = true;
     public static int espDistance = 64;
@@ -44,6 +46,18 @@ public class NeiroxVisual implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (autoSprint && client.player != null && client.options.keyForward.isPressed()
                 && !client.options.keySneak.isPressed()) client.player.setSprinting(true);
+            if (fullbright && !fullbrightApplied) {
+                fullbrightRestoreGamma = client.options.gamma;
+                client.options.gamma = 16.0;
+                fullbrightApplied = true;
+                saveConfig();
+            } else if (!fullbright && fullbrightApplied) {
+                client.options.gamma = fullbrightRestoreGamma;
+                fullbrightApplied = false;
+                client.options.write();
+            } else if (fullbright) {
+                client.options.gamma = 16.0;
+            }
             while (menuKey.wasPressed()) {
                 if (client.currentScreen instanceof VisualScreen) client.openScreen(null);
                 else if (client.currentScreen == null) client.openScreen(new VisualScreen());
@@ -65,6 +79,8 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("fpsHud", Boolean.toString(fpsHud));
         p.setProperty("autoSprint", Boolean.toString(autoSprint));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
+        p.setProperty("fullbright", Boolean.toString(fullbright));
+        p.setProperty("fullbrightRestoreGamma", Double.toString(fullbrightRestoreGamma));
         p.setProperty("showNametags", Boolean.toString(showNametags));
         p.setProperty("showHealth", Boolean.toString(showHealth));
         p.setProperty("showDistance", Boolean.toString(showDistance));
@@ -89,6 +105,8 @@ public class NeiroxVisual implements ClientModInitializer {
         fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
         autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
         reduceParticles = Boolean.parseBoolean(p.getProperty("reduceParticles", "false"));
+        fullbright = Boolean.parseBoolean(p.getProperty("fullbright", "false"));
+        fullbrightRestoreGamma = Math.max(0.0, Math.min(1.0, Double.parseDouble(p.getProperty("fullbrightRestoreGamma", "1.0"))));
         showNametags = Boolean.parseBoolean(p.getProperty("showNametags", "true"));
         showHealth = Boolean.parseBoolean(p.getProperty("showHealth", "true"));
         showDistance = Boolean.parseBoolean(p.getProperty("showDistance", "true"));
