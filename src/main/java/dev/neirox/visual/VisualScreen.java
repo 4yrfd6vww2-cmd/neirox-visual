@@ -51,7 +51,7 @@ public class VisualScreen extends Screen {
                 break;
             case 5:
                 addButton(new ButtonWidget(x,y,340,28,new LiteralText("CONFIGURATION"),b->{activeTab=6;init();}));
-                addButton(new ButtonWidget(x,y+40,340,28,new LiteralText("OPEN MOD CONFIG FILE"),b->NeiroxVisual.saveConfig()));
+                addButton(new ButtonWidget(x,y+40,340,28,new LiteralText("SAVE SETTINGS"),b->NeiroxVisual.saveConfig()));
                 break;
             case 4:
                 option(x,y,w,"HUD",NeiroxVisual.hudEnabled,()->NeiroxVisual.hudEnabled=!NeiroxVisual.hudEnabled);
