@@ -79,7 +79,6 @@ public class VisualScreen extends Screen {
     private void cfgControls(int x, int y) {
         List<String> cfgs = NeiroxVisual.listCfgs();
         if (selectedCfg == null && !cfgs.isEmpty()) selectedCfg = cfgs.get(0);
-        textRenderer.draw(new MatrixStack(), "SAVED PROFILES", x, y - 18, 0xFFB36BFF);
         int visible = Math.min(5, cfgs.size());
         for (int i = 0; i < visible; i++) {
             String name = cfgs.get(i);
@@ -94,7 +93,6 @@ public class VisualScreen extends Screen {
             b -> { if (selectedCfg != null) { NeiroxVisual.loadCfg(selectedCfg); init(); } }));
         addButton(new ButtonWidget(x, actionY + 35, 340, 24, new LiteralText("SAVE CURRENT SETTINGS"),
             b -> NeiroxVisual.saveConfig()));
-        if (cfgs.isEmpty()) textRenderer.draw(new MatrixStack(), "No profiles yet - press SAVE CFG", x, y + 8, 0xFF9995A3);
     }
 
     private void option(int x,int y,int w,String name,boolean enabled,Runnable action) {
@@ -112,6 +110,10 @@ public class VisualScreen extends Screen {
         textRenderer.draw(matrices,"NEIROX",x+16,y+10,0xFFFFFFFF);
         textRenderer.draw(matrices,"VISUAL",x+75,y+10,0xFFB36BFF);
         textRenderer.draw(matrices,TABS[activeTab],x+145,y+17,0xFFB36BFF);
+        if (activeTab == 6) {
+            textRenderer.draw(matrices,"SAVED PROFILES",x+143,y+38,0xFFB36BFF);
+            if (NeiroxVisual.listCfgs().isEmpty()) textRenderer.draw(matrices,"No profiles yet - press SAVE CFG",x+143,y+82,0xFF9995A3);
+        }
         textRenderer.draw(matrices,"MINECRAFT 1.16.5  |  CLIENT",x+16,bottom-17,0xFF777481);
         super.render(matrices,mouseX,mouseY,delta);
     }
