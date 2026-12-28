@@ -6,8 +6,8 @@ import net.minecraft.client.render.RenderLayer;
 public final class NeiroxRenderLayers {
     public static final RenderLayer THROUGH_WALL_LINES = RenderLayer.of(
         "neirox_through_wall_lines",
-        RenderLayer.LINES.getVertexFormat(),
-        RenderLayer.LINES.getDrawMode(),
+        RenderLayer.getLines().getVertexFormat(),
+        RenderLayer.getLines().getDrawMode(),
         256,
         RenderLayer.MultiPhaseParameters.builder()
             .depthTest(RenderPhaseAccessor.neirox$getAlwaysDepthTest())
