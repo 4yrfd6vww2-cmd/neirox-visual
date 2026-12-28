@@ -15,7 +15,7 @@ public class VisualScreen extends Screen {
     protected void init() {
         this.buttons.clear();
         this.children.clear();
-        int panelX = width / 2 - 245, panelY = height / 2 - 150;
+        int panelX = width / 2 - 245, panelY = height / 2 - 175;
         int sideX = panelX + 12, tabY = panelY + 48;
         for (int i = 0; i < TABS.length; i++) {
             final int tab = i;
@@ -38,6 +38,9 @@ public class VisualScreen extends Screen {
                 option(x,y+192,w,"FURNACE ESP",NeiroxVisual.furnaceEsp,()->NeiroxVisual.furnaceEsp=!NeiroxVisual.furnaceEsp);
                 addButton(new ButtonWidget(x+w+gap,y+192,164,20,new LiteralText("RANGE: "+NeiroxVisual.espDistance+" BLOCKS"),
                     b->{NeiroxVisual.espDistance=NeiroxVisual.espDistance>=256?16:NeiroxVisual.espDistance+16;NeiroxVisual.saveConfig();init();}));
+                String[] colors = {"PURPLE", "CYAN", "GREEN"};
+                addButton(new ButtonWidget(x,y+220,340,20,new LiteralText("ESP COLOR: "+colors[NeiroxVisual.espColorMode]),
+                    b->{NeiroxVisual.espColorMode=(NeiroxVisual.espColorMode+1)%3;NeiroxVisual.saveConfig();init();}));
                 break;
             case 1:
                 option(x,y,w,"FPS BOOST",NeiroxVisual.fpsBoost,NeiroxVisual::toggleFpsBoost);
@@ -63,7 +66,7 @@ public class VisualScreen extends Screen {
                 addButton(new ButtonWidget(x+w+gap,y,164,28,new LiteralText("RELOAD CONFIG"),b->{NeiroxVisual.reloadConfig();init();}));
                 break;
         }
-        addButton(new ButtonWidget(panelX+390,panelY+258,92,22,new LiteralText("CLOSE"),b->this.client.openScreen(null)));
+        addButton(new ButtonWidget(panelX+390,panelY+310,92,22,new LiteralText("CLOSE"),b->this.client.openScreen(null)));
     }
 
     private void option(int x,int y,int w,String name,boolean enabled,Runnable action) {
@@ -74,7 +77,7 @@ public class VisualScreen extends Screen {
     @Override
     public void render(MatrixStack matrices,int mouseX,int mouseY,float delta) {
         renderBackground(matrices);
-        int x=width/2-245,y=height/2-150,right=x+490,bottom=y+300;
+        int x=width/2-245,y=height/2-175,right=x+490,bottom=y+350;
         fill(matrices,x,y,right,bottom,0xF20D0D13);
         fill(matrices,x+1,y+1,right-1,y+39,0xFF17131F);
         fill(matrices,x+130,y+42,x+131,bottom-12,0xFF30213F);
