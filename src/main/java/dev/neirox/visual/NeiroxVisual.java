@@ -20,6 +20,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
     public static boolean motionBlur = false, worldStretch = false;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
+    public static boolean autoSprint = false;
     public static boolean showNametags = true, showHealth = true, showDistance = true;
     public static boolean chestEsp = true, bedEsp = true, furnaceEsp = true;
     public static int espDistance = 64;
@@ -35,6 +36,10 @@ public class NeiroxVisual implements ClientModInitializer {
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (autoSprint && client.player != null && client.options.keyForward.isPressed()
+                && !client.options.keySneak.isPressed() && client.player.canSprint()) {
+                client.player.setSprinting(true);
+            }
             while (menuKey.wasPressed()) {
                 if (client.currentScreen instanceof VisualScreen) client.openScreen(null);
                 else if (client.currentScreen == null) client.openScreen(new VisualScreen());
@@ -53,6 +58,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("hudEnabled", Boolean.toString(hudEnabled));
         p.setProperty("coordinatesHud", Boolean.toString(coordinatesHud));
         p.setProperty("fpsHud", Boolean.toString(fpsHud));
+        p.setProperty("autoSprint", Boolean.toString(autoSprint));
         p.setProperty("showNametags", Boolean.toString(showNametags));
         p.setProperty("showHealth", Boolean.toString(showHealth));
         p.setProperty("showDistance", Boolean.toString(showDistance));
@@ -81,6 +87,7 @@ public class NeiroxVisual implements ClientModInitializer {
             hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
             coordinatesHud = Boolean.parseBoolean(p.getProperty("coordinatesHud", "true"));
             fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
+            autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
             showNametags = Boolean.parseBoolean(p.getProperty("showNametags", "true"));
             showHealth = Boolean.parseBoolean(p.getProperty("showHealth", "true"));
             showDistance = Boolean.parseBoolean(p.getProperty("showDistance", "true"));
