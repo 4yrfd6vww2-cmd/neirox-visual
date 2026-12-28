@@ -46,8 +46,13 @@ public class VisualScreen extends Screen {
                 option(x,y+48,w,"BED HIGHLIGHT",NeiroxVisual.bedEsp,()->NeiroxVisual.bedEsp=!NeiroxVisual.bedEsp);
                 option(x+w+gap,y+48,w,"FURNACE HIGHLIGHT",NeiroxVisual.furnaceEsp,()->NeiroxVisual.furnaceEsp=!NeiroxVisual.furnaceEsp);
                 break;
-            case 3: case 4: case 5:
-                addButton(new ButtonWidget(x,y,340,30,new LiteralText("Modules for this category are not implemented yet"),b->{}));
+            case 3: case 5:
+                addButton(new ButtonWidget(x,y,340,30,new LiteralText("No modules available in this category yet"),b->{}));
+                break;
+            case 4:
+                option(x,y,w,"HUD",NeiroxVisual.hudEnabled,()->NeiroxVisual.hudEnabled=!NeiroxVisual.hudEnabled);
+                option(x+w+gap,y,w,"FPS COUNTER",NeiroxVisual.fpsHud,()->NeiroxVisual.fpsHud=!NeiroxVisual.fpsHud);
+                option(x,y+48,w,"COORDINATES",NeiroxVisual.coordinatesHud,()->NeiroxVisual.coordinatesHud=!NeiroxVisual.coordinatesHud);
                 break;
             default:
                 addButton(new ButtonWidget(x,y,164,28,new LiteralText("SAVE CONFIG"),b->NeiroxVisual.saveConfig()));
