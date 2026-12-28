@@ -49,19 +49,25 @@ public class VisualScreen extends Screen {
                 option(x+w+gap,y,w,"WORLD STRETCH",NeiroxVisual.worldStretch,()->NeiroxVisual.worldStretch=!NeiroxVisual.worldStretch);
                 break;
             case 2:
-                addButton(new ButtonWidget(x,y,340,30,new LiteralText("VISUAL EFFECTS ARE BEING IMPLEMENTED"),b->{}));
+                ButtonWidget blurStatus = new ButtonWidget(x,y,340,30,new LiteralText("MOTION BLUR  [IN DEVELOPMENT]"),b->{});
+                blurStatus.active = false;
+                addButton(blurStatus);
                 break;
             case 3:
                 option(x,y,w,"AUTO SPRINT",NeiroxVisual.autoSprint,()->NeiroxVisual.autoSprint=!NeiroxVisual.autoSprint);
                 break;
             case 5:
-                addButton(new ButtonWidget(x,y,340,28,new LiteralText("CONFIGURATION"),b->{activeTab=6;init();}));
-                addButton(new ButtonWidget(x,y+40,340,28,new LiteralText("SAVE SETTINGS"),b->NeiroxVisual.saveConfig()));
+                option(x,y,w,"REDUCE PARTICLES",NeiroxVisual.reduceParticles,()->NeiroxVisual.reduceParticles=!NeiroxVisual.reduceParticles);
+                addButton(new ButtonWidget(x,y+48,340,28,new LiteralText("OPEN CONFIG PROFILES"),b->{activeTab=6;init();}));
+                addButton(new ButtonWidget(x,y+88,340,28,new LiteralText("SAVE SETTINGS"),b->NeiroxVisual.saveConfig()));
                 break;
             case 4:
                 option(x,y,w,"HUD",NeiroxVisual.hudEnabled,()->NeiroxVisual.hudEnabled=!NeiroxVisual.hudEnabled);
                 option(x+w+gap,y,w,"FPS COUNTER",NeiroxVisual.fpsHud,()->NeiroxVisual.fpsHud=!NeiroxVisual.fpsHud);
                 option(x,y+48,w,"COORDINATES",NeiroxVisual.coordinatesHud,()->NeiroxVisual.coordinatesHud=!NeiroxVisual.coordinatesHud);
+                option(x+w+gap,y+48,w,"NAMETAGS",NeiroxVisual.showNametags,()->NeiroxVisual.showNametags=!NeiroxVisual.showNametags);
+                option(x,y+96,w,"HEALTH INFO",NeiroxVisual.showHealth,()->NeiroxVisual.showHealth=!NeiroxVisual.showHealth);
+                option(x+w+gap,y+96,w,"DISTANCE INFO",NeiroxVisual.showDistance,()->NeiroxVisual.showDistance=!NeiroxVisual.showDistance);
                 break;
             default:
                 cfgControls(x,y);
