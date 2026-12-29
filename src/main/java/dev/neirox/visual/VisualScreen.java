@@ -73,6 +73,7 @@ public class VisualScreen extends Screen {
                 option(x,y+208,w,"PLAYER TRAILS",NeiroxVisual.trails,()->NeiroxVisual.trails=!NeiroxVisual.trails);
                 option(x+w+gap,y+208,w,"JUMP CIRCLES",NeiroxVisual.jumpCircles,()->NeiroxVisual.jumpCircles=!NeiroxVisual.jumpCircles);
                 option(x,y+256,w,"SWORD SLASH",NeiroxVisual.swordSlash,()->NeiroxVisual.swordSlash=!NeiroxVisual.swordSlash);
+                option(x+w+gap,y+256,w,"TRAJECTORY PREVIEW",NeiroxVisual.trajectoryPreview,()->NeiroxVisual.trajectoryPreview=!NeiroxVisual.trajectoryPreview);
                 break;
             case 3:
                 option(x,y,w,"AUTO SPRINT",NeiroxVisual.autoSprint,()->NeiroxVisual.autoSprint=!NeiroxVisual.autoSprint);
