@@ -66,6 +66,33 @@ public final class NeiroxHud {
             int sx = client.getWindow().getScaledWidth() - client.textRenderer.getWidth(sat) - 8;
             client.textRenderer.draw(matrices, sat, sx, client.getWindow().getScaledHeight() - 28, 0xFFFFD36A);
         }
+
+        if (NeiroxVisual.inventoryHud) {
+            int invX = client.getWindow().getScaledWidth() / 2 - 90;
+            int invY = client.getWindow().getScaledHeight() - 78;
+            for (int slot = 0; slot < 9; slot++) {
+                ItemStack stack = client.player.inventory.getStack(slot);
+                if (!stack.isEmpty()) client.getItemRenderer().renderInGui(stack, invX + slot * 20, invY);
+            }
+        }
+        if (NeiroxVisual.keystrokesHud) {
+            int kx = 8;
+            int ky = client.getWindow().getScaledHeight() - 62;
+            String forward = client.options.keyForward.isPressed() ? "[W]" : " W ";
+            String left = client.options.keyLeft.isPressed() ? "[A]" : " A ";
+            String back = client.options.keyBack.isPressed() ? "[S]" : " S ";
+            String right = client.options.keyRight.isPressed() ? "[D]" : " D ";
+            String jump = client.options.keyJump.isPressed() ? "[SPACE]" : " SPACE ";
+            client.textRenderer.draw(matrices, forward, kx + 20, ky, 0xFFE7E2F0);
+            client.textRenderer.draw(matrices, left + " " + back + " " + right, kx, ky + 11, 0xFFE7E2F0);
+            client.textRenderer.draw(matrices, jump, kx + 4, ky + 22, 0xFFB36BFF);
+        }
+        if (NeiroxVisual.lowHpHud && client.player.getHealth() <= 6.0F) {
+            String warning = "LOW HP!";
+            int wx = (client.getWindow().getScaledWidth() - client.textRenderer.getWidth(warning)) / 2;
+            client.textRenderer.draw(matrices, warning, wx, 36, 0xFFFF4444);
+        }
+
         if (NeiroxVisual.totemHud) {
             int count = client.player.inventory.count(Items.TOTEM_OF_UNDYING);
             String totems = "TOTEMS " + count;
