@@ -32,7 +32,9 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int hudOffsetX = 0, hudOffsetY = 0;
     public static float hudScale = 1.0F;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
-    public static boolean autoSprint = false, omniSprint = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
+    public static boolean autoSprint = false, omniSprint = false, autoEat = false, autoRespawn = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
+    private static boolean autoEatActive = false, autoEatWasUsing = false;
+    private static int autoEatPreviousSlot = -1, autoEatDelay = 0, autoRespawnTicks = 0;
     private static double fullbrightRestoreGamma = 1.0;
     private static boolean fullbrightApplied = false;
     private static boolean fullbrightRestorePending = false;
@@ -63,6 +65,8 @@ public class NeiroxVisual implements ClientModInitializer {
             NeiroxCombatEffects.tick(client);
             NeiroxMotionEffects.tick(client);
             NeiroxAtmosphereEffects.tick(client);
+            tickAutoEat(client);
+            tickAutoRespawn(client);
             float zoomTarget = zoomKey.isPressed() ? 1.0F : 0.0F;
             zoomProgress += (zoomTarget - zoomProgress) * 0.28F;
             if (Math.abs(zoomTarget - zoomProgress) < 0.002F) zoomProgress = zoomTarget;
@@ -135,6 +139,8 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("fpsHud", Boolean.toString(fpsHud));
         p.setProperty("autoSprint", Boolean.toString(autoSprint));
         p.setProperty("omniSprint", Boolean.toString(omniSprint));
+        p.setProperty("autoEat", Boolean.toString(autoEat));
+        p.setProperty("autoRespawn", Boolean.toString(autoRespawn));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
         p.setProperty("fullbright", Boolean.toString(fullbright));
         p.setProperty("noHurtCamera", Boolean.toString(noHurtCamera));
@@ -191,6 +197,8 @@ public class NeiroxVisual implements ClientModInitializer {
         fpsHud = Boolean.parseBoolean(p.getProperty("fpsHud", "true"));
         autoSprint = Boolean.parseBoolean(p.getProperty("autoSprint", "false"));
         omniSprint = Boolean.parseBoolean(p.getProperty("omniSprint", "false"));
+        autoEat = Boolean.parseBoolean(p.getProperty("autoEat", "false"));
+        autoRespawn = Boolean.parseBoolean(p.getProperty("autoRespawn", "false"));
         reduceParticles = Boolean.parseBoolean(p.getProperty("reduceParticles", "false"));
         fullbright = Boolean.parseBoolean(p.getProperty("fullbright", "false"));
         fullbrightRestorePending = fullbright;
@@ -288,6 +296,70 @@ public class NeiroxVisual implements ClientModInitializer {
 
     private static boolean isValidCfgName(String name) {
         return name != null && name.matches("[A-Za-z0-9_-]{1,32}");
+    }
+
+    private static void tickAutoRespawn(net.minecraft.client.MinecraftClient client) {
+        if (!autoRespawn || client.player == null
+            || !(client.currentScreen instanceof net.minecraft.client.gui.screen.DeathScreen)) {
+            autoRespawnTicks = 0;
+            return;
+        }
+        if (++autoRespawnTicks >= 20) {
+            client.player.requestRespawn();
+            client.openScreen(null);
+            autoRespawnTicks = 0;
+        }
+    }
+
+    private static void tickAutoEat(net.minecraft.client.MinecraftClient client) {
+        if (client.player == null || client.world == null || !autoEat) {
+            stopAutoEat(client);
+            return;
+        }
+        if (autoEatDelay > 0) autoEatDelay--;
+        net.minecraft.client.network.ClientPlayerEntity player = client.player;
+        if (autoEatActive) {
+            if (player.getHungerManager().getFoodLevel() >= 20 || client.currentScreen != null
+                || (autoEatWasUsing && !player.isUsingItem())) {
+                stopAutoEat(client);
+                autoEatDelay = 8;
+                return;
+            }
+            net.minecraft.item.ItemStack held = player.getMainHandStack();
+            if (held.isEmpty() || !held.getItem().isFood()) {
+                stopAutoEat(client);
+                autoEatDelay = 8;
+                return;
+            }
+            autoEatWasUsing = player.isUsingItem();
+            client.options.keyUse.setPressed(true);
+            return;
+        }
+        if (autoEatDelay > 0 || client.currentScreen != null
+            || player.getHungerManager().getFoodLevel() > 16 || player.isUsingItem()
+            || client.options.keyUse.isPressed()) return;
+        for (int slot = 0; slot < 9; slot++) {
+            net.minecraft.item.ItemStack stack = player.inventory.getStack(slot);
+            if (!stack.isEmpty() && stack.getItem().isFood()) {
+                autoEatPreviousSlot = player.inventory.selectedSlot;
+                player.inventory.selectedSlot = slot;
+                autoEatActive = true;
+                autoEatWasUsing = false;
+                client.options.keyUse.setPressed(true);
+                return;
+            }
+        }
+    }
+
+    private static void stopAutoEat(net.minecraft.client.MinecraftClient client) {
+        if (autoEatActive) {
+            client.options.keyUse.setPressed(false);
+            if (client.player != null && autoEatPreviousSlot >= 0)
+                client.player.inventory.selectedSlot = autoEatPreviousSlot;
+        }
+        autoEatActive = false;
+        autoEatWasUsing = false;
+        autoEatPreviousSlot = -1;
     }
 
     public static void toggleFpsBoost() {
