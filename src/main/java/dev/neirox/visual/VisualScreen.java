@@ -14,6 +14,7 @@ public class VisualScreen extends Screen {
     private int bindPage = 0;
     private int listeningBind = -1;
     private int selectedBind = -1;
+    private int scrollOffset = 0;
 
     protected VisualScreen() { super(new LiteralText("NEIROX VISUAL")); }
 
@@ -27,10 +28,10 @@ public class VisualScreen extends Screen {
             final int tab = i;
             addButton(new ButtonWidget(sideX, tabY + i * 31, 112, 25,
                 new LiteralText((activeTab == i ? "> " : "  ") + TABS[i]),
-                b -> { activeTab = tab; init(); }));
+                b -> { activeTab = tab; scrollOffset = 0; init(); }));
         }
 
-        int x = panelX + 143, y = panelY + 54, w = 164, gap = 12;
+        int x = panelX + 143, y = panelY + 54 - scrollOffset, w = 164, gap = 12;
         switch (activeTab) {
             case 0:
                 option(x,y,w,"PLAYER ESP",NeiroxVisual.playerEsp,()->NeiroxVisual.playerEsp=!NeiroxVisual.playerEsp);
@@ -87,7 +88,7 @@ public class VisualScreen extends Screen {
                 option(x,y,w,"REDUCE PARTICLES",NeiroxVisual.reduceParticles,()->NeiroxVisual.reduceParticles=!NeiroxVisual.reduceParticles);
                 option(x+w+gap,y,w,"FULLBRIGHT",NeiroxVisual.fullbright,()->NeiroxVisual.fullbright=!NeiroxVisual.fullbright);
                 option(x,y+48,w,"NO HURT CAMERA",NeiroxVisual.noHurtCamera,()->NeiroxVisual.noHurtCamera=!NeiroxVisual.noHurtCamera);
-                addButton(new ButtonWidget(x,y+96,340,28,new LiteralText("OPEN CONFIG PROFILES"),b->{activeTab=6;init();}));
+                addButton(new ButtonWidget(x,y+96,340,28,new LiteralText("OPEN CONFIG PROFILES"),b->{activeTab=6;scrollOffset=0;init();}));
                 addButton(new ButtonWidget(x,y+136,340,28,new LiteralText("SAVE SETTINGS"),b->NeiroxVisual.saveConfig()));
                 option(x,y+176,w,"INVENTORY HUD",NeiroxVisual.inventoryHud,()->NeiroxVisual.inventoryHud=!NeiroxVisual.inventoryHud);
                 option(x+w+gap,y+176,w,"KEYSTROKES",NeiroxVisual.keystrokesHud,()->NeiroxVisual.keystrokesHud=!NeiroxVisual.keystrokesHud);
@@ -138,6 +139,31 @@ public class VisualScreen extends Screen {
         addButton(new ButtonWidget(x, y + 239, 164, 23, new LiteralText("PREVIOUS"), b -> { bindPage = Math.max(0, bindPage - 1); listeningBind = -1; init(); }));
         addButton(new ButtonWidget(x + 176, y + 239, 164, 23, new LiteralText("NEXT"), b -> { bindPage = Math.min(pages - 1, bindPage + 1); listeningBind = -1; init(); }));
         addButton(new ButtonWidget(x, y + 267, 340, 23, new LiteralText("CLEAR SELECTED BIND"), b -> { if (selectedBind >= 0) { NeiroxVisual.bindKeys[selectedBind] = 0; NeiroxVisual.saveConfig(); listeningBind = -1; selectedBind = -1; init(); } }));
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        int panelX = width / 2 - 245;
+        int panelY = height / 2 - 175;
+        int contentLeft = panelX + 136;
+        int contentRight = panelX + 478;
+        int contentTop = panelY + 42;
+        int contentBottom = panelY + 330;
+        if (mouseX < contentLeft || mouseX > contentRight || mouseY < contentTop || mouseY > contentBottom) {
+            return super.mouseScrolled(mouseX, mouseY, amount);
+        }
+
+        int maxScroll;
+        switch (activeTab) {
+            case 5: maxScroll = 38; break;
+            case 7: maxScroll = 24; break;
+            default: maxScroll = 0; break;
+        }
+        if (maxScroll == 0) return true;
+        int previous = scrollOffset;
+        scrollOffset = Math.max(0, Math.min(maxScroll, scrollOffset - (int)Math.signum(amount) * 24));
+        if (previous != scrollOffset) init();
+        return true;
     }
 
     @Override
