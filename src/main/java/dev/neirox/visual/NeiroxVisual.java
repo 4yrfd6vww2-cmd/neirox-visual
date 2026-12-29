@@ -28,7 +28,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean trails = false, jumpCircles = false, swordSlash = false, customHandAnimation = false;
     public static boolean sakuraWeather = false, neonRain = false;
     public static boolean watermarkHud = true, armorHud = true, potionHud = true, saturationHud = false, totemHud = true;
-    public static boolean inventoryHud = false, keystrokesHud = false, lowHpHud = true;
+    public static boolean inventoryHud = false, keystrokesHud = false, lowHpHud = true, targetHud = true;
     public static int hudOffsetX = 0, hudOffsetY = 0;
     public static float hudScale = 1.0F;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
