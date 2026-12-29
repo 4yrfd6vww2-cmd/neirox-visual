@@ -361,7 +361,7 @@ public class NeiroxVisual implements ClientModInitializer {
     private static void fastSwap(net.minecraft.client.MinecraftClient client) {
         if (client.player == null || client.interactionManager == null) return;
         client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId, 45,
-            client.player.getInventory().selectedSlot, net.minecraft.screen.slot.SlotActionType.SWAP, client.player);
+            client.player.inventory.selectedSlot, net.minecraft.screen.slot.SlotActionType.SWAP, client.player);
     }
 
     private static void elytraSwap(net.minecraft.client.MinecraftClient client) {
