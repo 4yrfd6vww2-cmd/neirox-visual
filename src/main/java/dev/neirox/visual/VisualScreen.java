@@ -61,6 +61,9 @@ public class VisualScreen extends Screen {
                 option(x+w+gap,y+96,w,"HIT RANGE BUBBLE",NeiroxVisual.hitRange,()->NeiroxVisual.hitRange=!NeiroxVisual.hitRange);
                 addButton(new ButtonWidget(x,y+144,340,26,new LiteralText("HIT RANGE: "+NeiroxVisual.hitRangeRadius+" BLOCKS"),
                     b->{NeiroxVisual.hitRangeRadius=NeiroxVisual.hitRangeRadius>=8?2:NeiroxVisual.hitRangeRadius+1;NeiroxVisual.saveConfig();init();}));
+                String[] hitColors = {"PURPLE", "CYAN", "RED"};
+                addButton(new ButtonWidget(x,y+176,340,26,new LiteralText("HIT COLOR: "+hitColors[NeiroxVisual.hitColorMode]),
+                    b->{NeiroxVisual.hitColorMode=(NeiroxVisual.hitColorMode+1)%3;NeiroxVisual.saveConfig();init();}));
                 break;
             case 3:
                 option(x,y,w,"AUTO SPRINT",NeiroxVisual.autoSprint,()->NeiroxVisual.autoSprint=!NeiroxVisual.autoSprint);
