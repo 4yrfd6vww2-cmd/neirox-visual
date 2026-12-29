@@ -23,6 +23,8 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
     public static boolean motionBlur = false, worldStretch = false, espThroughWalls = false;
     public static int motionBlurStrength = 50;
+    public static boolean hitParticles = true, hitSound = false, killEffect = true, hitRange = false;
+    public static int hitCounter = 0, hitRangeRadius = 4;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
     public static boolean autoSprint = false, omniSprint = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
     private static double fullbrightRestoreGamma = 1.0;
@@ -43,10 +45,12 @@ public class NeiroxVisual implements ClientModInitializer {
         reloadConfig();
         WorldRenderEvents.AFTER_ENTITIES.register(NeiroxRenderer::render);
         NeiroxMotionBlur.register();
+        NeiroxCombatEffects.register();
         HudRenderCallback.EVENT.register((matrices, tickDelta) -> NeiroxHud.render(matrices));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            NeiroxCombatEffects.tick(client);
             if (autoSprint && client.player != null && client.options.keyForward.isPressed()
                 && !client.options.keySneak.isPressed()) client.player.setSprinting(true);
             if (omniSprint && client.player != null && !client.options.keySneak.isPressed()
@@ -82,6 +86,11 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("blockEsp", Boolean.toString(blockEsp));
         p.setProperty("motionBlur", Boolean.toString(motionBlur));
         p.setProperty("motionBlurStrength", Integer.toString(motionBlurStrength));
+        p.setProperty("hitParticles", Boolean.toString(hitParticles));
+        p.setProperty("hitSound", Boolean.toString(hitSound));
+        p.setProperty("killEffect", Boolean.toString(killEffect));
+        p.setProperty("hitRange", Boolean.toString(hitRange));
+        p.setProperty("hitRangeRadius", Integer.toString(hitRangeRadius));
         p.setProperty("worldStretch", Boolean.toString(worldStretch));
         p.setProperty("espThroughWalls", Boolean.toString(espThroughWalls));
         p.setProperty("hudEnabled", Boolean.toString(hudEnabled));
@@ -111,6 +120,11 @@ public class NeiroxVisual implements ClientModInitializer {
         blockEsp = Boolean.parseBoolean(p.getProperty("blockEsp", "false"));
         motionBlur = Boolean.parseBoolean(p.getProperty("motionBlur", "false"));
         motionBlurStrength = Math.max(0, Math.min(90, Integer.parseInt(p.getProperty("motionBlurStrength", "50"))));
+        hitParticles = Boolean.parseBoolean(p.getProperty("hitParticles", "true"));
+        hitSound = Boolean.parseBoolean(p.getProperty("hitSound", "false"));
+        killEffect = Boolean.parseBoolean(p.getProperty("killEffect", "true"));
+        hitRange = Boolean.parseBoolean(p.getProperty("hitRange", "false"));
+        hitRangeRadius = Math.max(2, Math.min(8, Integer.parseInt(p.getProperty("hitRangeRadius", "4"))));
         worldStretch = Boolean.parseBoolean(p.getProperty("worldStretch", "false"));
         espThroughWalls = Boolean.parseBoolean(p.getProperty("espThroughWalls", "false"));
         hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
