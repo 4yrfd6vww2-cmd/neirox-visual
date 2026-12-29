@@ -24,7 +24,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean motionBlur = false, worldStretch = false, espThroughWalls = false;
     public static int motionBlurStrength = 50;
     public static boolean hitParticles = true, hitSound = false, killEffect = true, hitRange = false;
-    public static int hitCounter = 0, hitRangeRadius = 4;
+    public static int hitCounter = 0, hitRangeRadius = 4, hitColorMode = 0;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
     public static boolean autoSprint = false, omniSprint = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
     private static double fullbrightRestoreGamma = 1.0;
@@ -91,6 +91,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("killEffect", Boolean.toString(killEffect));
         p.setProperty("hitRange", Boolean.toString(hitRange));
         p.setProperty("hitRangeRadius", Integer.toString(hitRangeRadius));
+        p.setProperty("hitColorMode", Integer.toString(hitColorMode));
         p.setProperty("worldStretch", Boolean.toString(worldStretch));
         p.setProperty("espThroughWalls", Boolean.toString(espThroughWalls));
         p.setProperty("hudEnabled", Boolean.toString(hudEnabled));
@@ -125,6 +126,7 @@ public class NeiroxVisual implements ClientModInitializer {
         killEffect = Boolean.parseBoolean(p.getProperty("killEffect", "true"));
         hitRange = Boolean.parseBoolean(p.getProperty("hitRange", "false"));
         hitRangeRadius = Math.max(2, Math.min(8, Integer.parseInt(p.getProperty("hitRangeRadius", "4"))));
+        hitColorMode = Math.floorMod(Integer.parseInt(p.getProperty("hitColorMode", "0")), 3);
         worldStretch = Boolean.parseBoolean(p.getProperty("worldStretch", "false"));
         espThroughWalls = Boolean.parseBoolean(p.getProperty("espThroughWalls", "false"));
         hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
