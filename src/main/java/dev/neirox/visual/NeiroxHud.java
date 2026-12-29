@@ -62,6 +62,24 @@ public final class NeiroxHud {
                 slot++;
             }
         }
+        if (NeiroxVisual.cooldownHud) {
+            ItemStack held = client.player.getMainHandStack();
+            if (!held.isEmpty()) {
+                float cooldown = client.player.getItemCooldownManager().getCooldownProgress(held.getItem(), 0.0F);
+                if (cooldown > 0.0F) {
+                    int percent = Math.round(cooldown * 100.0F);
+                    String line = "COOLDOWN " + percent + "%";
+                    int cx = (client.getWindow().getScaledWidth() - client.textRenderer.getWidth(line)) / 2;
+                    int cy = client.getWindow().getScaledHeight() - 42;
+                    client.textRenderer.draw(matrices, line, cx, cy, 0xFFB36BFF);
+                    net.minecraft.client.gui.DrawableHelper.fill(matrices, cx, cy + 10,
+                        cx + 80, cy + 13, 0x8030203F);
+                    net.minecraft.client.gui.DrawableHelper.fill(matrices, cx, cy + 10,
+                        cx + Math.round(80.0F * cooldown), cy + 13, 0xFFB36BFF);
+                }
+            }
+        }
+
         if (NeiroxVisual.saturationHud) {
             String sat = "SAT " + String.format("%.1f", client.player.getHungerManager().getSaturationLevel());
             int sx = client.getWindow().getScaledWidth() - client.textRenderer.getWidth(sat) - 8;
