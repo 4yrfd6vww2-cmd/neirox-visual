@@ -15,6 +15,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.math.Matrix4f;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,6 +54,28 @@ public final class NeiroxRenderer {
             }
         }
         if (NeiroxVisual.blockEsp) renderBlocks(context, lines, camera);
+        if (NeiroxVisual.hitRange) renderHitRange(context, lines, camera);
+    }
+
+    private static void renderHitRange(WorldRenderContext context, VertexConsumer lines, Vec3d camera) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null) return;
+        double cx = client.player.getX() - camera.x;
+        double cy = client.player.getY() - camera.y + 0.06;
+        double cz = client.player.getZ() - camera.z;
+        double radius = NeiroxVisual.hitRangeRadius;
+        Matrix4f matrix = context.matrixStack().peek().getModel();
+        int segments = 64;
+        for (int i = 0; i < segments; i++) {
+            double a0 = Math.PI * 2.0 * i / segments;
+            double a1 = Math.PI * 2.0 * (i + 1) / segments;
+            float x0 = (float)(cx + Math.cos(a0) * radius);
+            float z0 = (float)(cz + Math.sin(a0) * radius);
+            float x1 = (float)(cx + Math.cos(a1) * radius);
+            float z1 = (float)(cz + Math.sin(a1) * radius);
+            lines.vertex(matrix, x0, (float)cy, z0).color(0.70F, 0.30F, 1.0F, 0.85F).next();
+            lines.vertex(matrix, x1, (float)cy, z1).color(0.70F, 0.30F, 1.0F, 0.85F).next();
+        }
     }
 
     private static void renderBlocks(WorldRenderContext context, VertexConsumer lines, Vec3d camera) {
