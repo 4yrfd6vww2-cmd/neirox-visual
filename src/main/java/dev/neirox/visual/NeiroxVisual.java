@@ -54,7 +54,8 @@ public class NeiroxVisual implements ClientModInitializer {
         NeiroxCombatEffects.register();
         NeiroxMotionEffects.register();
         HudRenderCallback.EVENT.register((matrices, tickDelta) -> NeiroxHud.render(matrices));
-        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(\n            "key.neirox_visual.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, "category.neirox_visual"));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.neirox_visual.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, "category.neirox_visual"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
