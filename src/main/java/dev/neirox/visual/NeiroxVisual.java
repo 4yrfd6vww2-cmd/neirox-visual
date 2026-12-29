@@ -44,6 +44,9 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int espColorMode = 0;
     public static KeyBinding menuKey, zoomKey;
     public static float zoomProgress = 0.0F;
+    public static final String[] BIND_NAMES = {"PLAYER ESP", "MOB ESP", "BLOCK ESP", "BLOCK OVERLAY", "MOTION BLUR", "HIT PARTICLES", "HIT SOUND", "KILL EFFECT", "HIT RANGE", "PLAYER TRAILS", "JUMP CIRCLES", "SWORD SLASH", "SAKURA WEATHER", "NEON RAIN", "AUTO SPRINT", "OMNI SPRINT", "AUTO EAT", "AUTO POTION", "AUTO RESPAWN", "FULLBRIGHT", "NO HURT CAMERA", "REDUCE PARTICLES", "HUD", "WATERMARK", "ARMOR HUD", "POTION HUD", "SATURATION", "TOTEM HUD", "INVENTORY HUD", "KEYSTROKES", "LOW HP ALERT", "TARGET HUD", "COOLDOWN HUD", "TNT TIMER"};
+    public static final int[] bindKeys = new int[BIND_NAMES.length];
+    private static final boolean[] bindWasDown = new boolean[BIND_NAMES.length];
     private static Path configPath;
     private static Path cfgDirectory;
 
@@ -68,6 +71,7 @@ public class NeiroxVisual implements ClientModInitializer {
             tickAutoEat(client);
             tickAutoRespawn(client);
             tickAutoPotion(client);
+            tickFeatureBinds(client);
             float zoomTarget = zoomKey.isPressed() ? 1.0F : 0.0F;
             zoomProgress += (zoomTarget - zoomProgress) * 0.28F;
             if (Math.abs(zoomTarget - zoomProgress) < 0.002F) zoomProgress = zoomTarget;
@@ -100,6 +104,7 @@ public class NeiroxVisual implements ClientModInitializer {
 
     private static Properties captureSettings() {
         Properties p = new Properties();
+        for (int i = 0; i < bindKeys.length; i++) p.setProperty("bind." + i, Integer.toString(bindKeys[i]));
         p.setProperty("fpsBoost", Boolean.toString(fpsBoost));
         p.setProperty("playerEsp", Boolean.toString(playerEsp));
         p.setProperty("mobEsp", Boolean.toString(mobEsp));
@@ -159,6 +164,7 @@ public class NeiroxVisual implements ClientModInitializer {
     }
 
     private static void applySettings(Properties p) {
+        for (int i = 0; i < bindKeys.length; i++) bindKeys[i] = Math.max(0, Math.min(GLFW.GLFW_KEY_LAST, Integer.parseInt(p.getProperty("bind." + i, "0"))));
         fpsBoost = Boolean.parseBoolean(p.getProperty("fpsBoost", "false"));
         playerEsp = Boolean.parseBoolean(p.getProperty("playerEsp", "false"));
         mobEsp = Boolean.parseBoolean(p.getProperty("mobEsp", "false"));
@@ -327,6 +333,66 @@ public class NeiroxVisual implements ClientModInitializer {
             autoPotionCooldown = 60;
             break;
         }
+    }
+
+
+    private static void tickFeatureBinds(net.minecraft.client.MinecraftClient client) {
+        long handle = client.getWindow().getHandle();
+        for (int i = 0; i < bindKeys.length; i++) {
+            int key = bindKeys[i];
+            boolean down = key > 0 && GLFW.glfwGetKey(handle, key) == GLFW.GLFW_PRESS;
+            if (down && !bindWasDown[i] && client.currentScreen == null) {
+                toggleBoundFeature(i);
+                saveConfig();
+            }
+            bindWasDown[i] = down;
+        }
+    }
+
+    public static void toggleBoundFeature(int i) {
+        switch (i) {
+            case 0: playerEsp = !playerEsp; break;
+            case 1: mobEsp = !mobEsp; break;
+            case 2: blockEsp = !blockEsp; break;
+            case 3: blockOverlay = !blockOverlay; break;
+            case 4: motionBlur = !motionBlur; break;
+            case 5: hitParticles = !hitParticles; break;
+            case 6: hitSound = !hitSound; break;
+            case 7: killEffect = !killEffect; break;
+            case 8: hitRange = !hitRange; break;
+            case 9: trails = !trails; break;
+            case 10: jumpCircles = !jumpCircles; break;
+            case 11: swordSlash = !swordSlash; break;
+            case 12: sakuraWeather = !sakuraWeather; break;
+            case 13: neonRain = !neonRain; break;
+            case 14: autoSprint = !autoSprint; break;
+            case 15: omniSprint = !omniSprint; break;
+            case 16: autoEat = !autoEat; break;
+            case 17: autoPotion = !autoPotion; break;
+            case 18: autoRespawn = !autoRespawn; break;
+            case 19: fullbright = !fullbright; break;
+            case 20: noHurtCamera = !noHurtCamera; break;
+            case 21: reduceParticles = !reduceParticles; break;
+            case 22: hudEnabled = !hudEnabled; break;
+            case 23: watermarkHud = !watermarkHud; break;
+            case 24: armorHud = !armorHud; break;
+            case 25: potionHud = !potionHud; break;
+            case 26: saturationHud = !saturationHud; break;
+            case 27: totemHud = !totemHud; break;
+            case 28: inventoryHud = !inventoryHud; break;
+            case 29: keystrokesHud = !keystrokesHud; break;
+            case 30: lowHpHud = !lowHpHud; break;
+            case 31: targetHud = !targetHud; break;
+            case 32: cooldownHud = !cooldownHud; break;
+            case 33: tntTimerHud = !tntTimerHud; break;
+            default: return;
+        }
+    }
+
+    public static String keyName(int key) {
+        if (key == 0) return "NONE";
+        String name = GLFW.glfwGetKeyName(key, 0);
+        return name == null ? "KEY " + key : name.toUpperCase(java.util.Locale.ROOT);
     }
 
     private static boolean isValidCfgName(String name) {
