@@ -366,7 +366,7 @@ public class NeiroxVisual implements ClientModInitializer {
 
     private static void elytraSwap(net.minecraft.client.MinecraftClient client) {
         if (client.player == null || client.interactionManager == null) return;
-        net.minecraft.entity.player.PlayerInventory inv = client.player.getInventory();
+        net.minecraft.entity.player.PlayerInventory inv = client.player.inventory;
         int selected = -1;
         for (int i = 0; i < 9; i++) {
             net.minecraft.item.Item item = inv.getStack(i).getItem();
