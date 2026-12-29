@@ -86,6 +86,11 @@ public class VisualScreen extends Screen {
                 option(x+w+gap,y+48,w,"NAMETAGS",NeiroxVisual.showNametags,()->NeiroxVisual.showNametags=!NeiroxVisual.showNametags);
                 option(x,y+96,w,"HEALTH INFO",NeiroxVisual.showHealth,()->NeiroxVisual.showHealth=!NeiroxVisual.showHealth);
                 option(x+w+gap,y+96,w,"DISTANCE INFO",NeiroxVisual.showDistance,()->NeiroxVisual.showDistance=!NeiroxVisual.showDistance);
+                option(x,y+144,w,"WATERMARK",NeiroxVisual.watermarkHud,()->NeiroxVisual.watermarkHud=!NeiroxVisual.watermarkHud);
+                option(x+w+gap,y+144,w,"ARMOR HUD",NeiroxVisual.armorHud,()->NeiroxVisual.armorHud=!NeiroxVisual.armorHud);
+                option(x,y+192,w,"POTION HUD",NeiroxVisual.potionHud,()->NeiroxVisual.potionHud=!NeiroxVisual.potionHud);
+                option(x+w+gap,y+192,w,"SATURATION",NeiroxVisual.saturationHud,()->NeiroxVisual.saturationHud=!NeiroxVisual.saturationHud);
+                option(x,y+240,w,"TOTEM COUNTER",NeiroxVisual.totemHud,()->NeiroxVisual.totemHud=!NeiroxVisual.totemHud);
                 break;
             default:
                 cfgControls(x,y);
