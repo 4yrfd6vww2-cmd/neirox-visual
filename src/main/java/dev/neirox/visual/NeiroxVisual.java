@@ -32,9 +32,11 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int hudOffsetX = 0, hudOffsetY = 0;
     public static float hudScale = 1.0F;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
-    public static boolean autoSprint = false, omniSprint = false, autoEat = false, autoRespawn = false, autoPotion = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
+    public static boolean autoSprint = false, omniSprint = false, autoEat = false, autoRespawn = false, autoPotion = false, autoTotem = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
     private static boolean autoEatActive = false, autoEatWasUsing = false;
     private static int autoEatPreviousSlot = -1, autoEatDelay = 0, autoRespawnTicks = 0, autoPotionCooldown = 0, autoPotionRestoreTicks = 0, autoPotionPreviousSlot = -1;
+    private static int autoTotemSourceSlot = -1;
+    private static boolean autoTotemWaitingForUse = false;
     private static double fullbrightRestoreGamma = 1.0;
     private static boolean fullbrightApplied = false;
     private static boolean fullbrightRestorePending = false;
@@ -44,7 +46,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int espColorMode = 0;
     public static KeyBinding menuKey, zoomKey;
     public static float zoomProgress = 0.0F;
-    public static final String[] BIND_NAMES = {"PLAYER ESP", "MOB ESP", "BLOCK ESP", "BLOCK OVERLAY", "MOTION BLUR", "HIT PARTICLES", "HIT SOUND", "KILL EFFECT", "HIT RANGE", "PLAYER TRAILS", "JUMP CIRCLES", "SWORD SLASH", "SAKURA WEATHER", "NEON RAIN", "AUTO SPRINT", "OMNI SPRINT", "AUTO EAT", "AUTO POTION", "AUTO RESPAWN", "FULLBRIGHT", "NO HURT CAMERA", "REDUCE PARTICLES", "HUD", "WATERMARK", "ARMOR HUD", "POTION HUD", "SATURATION", "TOTEM HUD", "INVENTORY HUD", "KEYSTROKES", "LOW HP ALERT", "TARGET HUD", "COOLDOWN HUD", "TNT TIMER", "LEAVE SERVER", "FAST SWAP", "ELYTRA SWAP", "TRAJECTORY PREVIEW"};
+    public static final String[] BIND_NAMES = {"PLAYER ESP", "MOB ESP", "BLOCK ESP", "BLOCK OVERLAY", "MOTION BLUR", "HIT PARTICLES", "HIT SOUND", "KILL EFFECT", "HIT RANGE", "PLAYER TRAILS", "JUMP CIRCLES", "SWORD SLASH", "SAKURA WEATHER", "NEON RAIN", "AUTO SPRINT", "OMNI SPRINT", "AUTO EAT", "AUTO POTION", "AUTO RESPAWN", "FULLBRIGHT", "NO HURT CAMERA", "REDUCE PARTICLES", "HUD", "WATERMARK", "ARMOR HUD", "POTION HUD", "SATURATION", "TOTEM HUD", "INVENTORY HUD", "KEYSTROKES", "LOW HP ALERT", "TARGET HUD", "COOLDOWN HUD", "TNT TIMER", "LEAVE SERVER", "FAST SWAP", "ELYTRA SWAP", "TRAJECTORY PREVIEW", "AUTO TOTEM"};
     public static final int[] bindKeys = new int[BIND_NAMES.length];
     private static final boolean[] bindWasDown = new boolean[BIND_NAMES.length];
     private static Path configPath;
@@ -72,6 +74,7 @@ public class NeiroxVisual implements ClientModInitializer {
             tickAutoEat(client);
             tickAutoRespawn(client);
             tickAutoPotion(client);
+            tickAutoTotem(client);
             tickFeatureBinds(client);
             float zoomTarget = zoomKey.isPressed() ? 1.0F : 0.0F;
             zoomProgress += (zoomTarget - zoomProgress) * 0.28F;
@@ -150,6 +153,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("autoEat", Boolean.toString(autoEat));
         p.setProperty("autoRespawn", Boolean.toString(autoRespawn));
         p.setProperty("autoPotion", Boolean.toString(autoPotion));
+        p.setProperty("autoTotem", Boolean.toString(autoTotem));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
         p.setProperty("fullbright", Boolean.toString(fullbright));
         p.setProperty("noHurtCamera", Boolean.toString(noHurtCamera));
@@ -211,6 +215,7 @@ public class NeiroxVisual implements ClientModInitializer {
         autoEat = Boolean.parseBoolean(p.getProperty("autoEat", "false"));
         autoRespawn = Boolean.parseBoolean(p.getProperty("autoRespawn", "false"));
         autoPotion = Boolean.parseBoolean(p.getProperty("autoPotion", "false"));
+        autoTotem = Boolean.parseBoolean(p.getProperty("autoTotem", "false"));
         reduceParticles = Boolean.parseBoolean(p.getProperty("reduceParticles", "false"));
         fullbright = Boolean.parseBoolean(p.getProperty("fullbright", "false"));
         fullbrightRestorePending = fullbright;
@@ -306,6 +311,40 @@ public class NeiroxVisual implements ClientModInitializer {
         }
     }
 
+
+
+    private static void tickAutoTotem(net.minecraft.client.MinecraftClient client) {
+        if (client.player == null || client.world == null || client.interactionManager == null) return;
+        net.minecraft.client.network.ClientPlayerEntity player = client.player;
+
+        // Once the totem has activated, the offhand becomes empty. Restore the
+        // item that was previously there from the exact inventory slot used.
+        if (autoTotemWaitingForUse && player.getOffHandStack().getItem() != net.minecraft.item.Items.TOTEM_OF_UNDYING) {
+            if (autoTotemSourceSlot >= 0) {
+                int screenSlot = autoTotemSourceSlot < 9 ? 36 + autoTotemSourceSlot : autoTotemSourceSlot;
+                client.interactionManager.clickSlot(player.playerScreenHandler.syncId, screenSlot, 40,
+                    net.minecraft.screen.slot.SlotActionType.SWAP, player);
+            }
+            autoTotemWaitingForUse = false;
+            autoTotemSourceSlot = -1;
+            return;
+        }
+
+        if (!autoTotem || client.currentScreen != null || autoTotemWaitingForUse
+            || player.getHealth() > 6.0F
+            || player.getOffHandStack().getItem() == net.minecraft.item.Items.TOTEM_OF_UNDYING) return;
+
+        for (int slot = 0; slot < player.inventory.main.size(); slot++) {
+            net.minecraft.item.ItemStack stack = player.inventory.getStack(slot);
+            if (stack.getItem() != net.minecraft.item.Items.TOTEM_OF_UNDYING) continue;
+            int screenSlot = slot < 9 ? 36 + slot : slot;
+            client.interactionManager.clickSlot(player.playerScreenHandler.syncId, screenSlot, 40,
+                net.minecraft.screen.slot.SlotActionType.SWAP, player);
+            autoTotemSourceSlot = slot;
+            autoTotemWaitingForUse = true;
+            break;
+        }
+    }
 
     private static void tickAutoPotion(net.minecraft.client.MinecraftClient client) {
         if (client.player == null || client.world == null || !autoPotion) {
@@ -419,6 +458,7 @@ public class NeiroxVisual implements ClientModInitializer {
             case 32: cooldownHud = !cooldownHud; break;
             case 33: tntTimerHud = !tntTimerHud; break;
             case 37: trajectoryPreview = !trajectoryPreview; break;
+            case 38: autoTotem = !autoTotem; break;
             default: return;
         }
     }
