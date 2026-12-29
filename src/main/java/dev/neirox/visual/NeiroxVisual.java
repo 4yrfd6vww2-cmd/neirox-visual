@@ -39,7 +39,8 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean chestEsp = true, bedEsp = true, furnaceEsp = true;
     public static int espDistance = 64;
     public static int espColorMode = 0;
-    public static KeyBinding menuKey;
+    public static KeyBinding menuKey, zoomKey;
+    public static float zoomProgress = 0.0F;
     private static Path configPath;
     private static Path cfgDirectory;
 
@@ -53,11 +54,15 @@ public class NeiroxVisual implements ClientModInitializer {
         NeiroxCombatEffects.register();
         NeiroxMotionEffects.register();
         HudRenderCallback.EVENT.register((matrices, tickDelta) -> NeiroxHud.render(matrices));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(\n            "key.neirox_visual.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, "category.neirox_visual"));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             NeiroxCombatEffects.tick(client);
             NeiroxMotionEffects.tick(client);
+            float zoomTarget = zoomKey.isPressed() ? 1.0F : 0.0F;
+            zoomProgress += (zoomTarget - zoomProgress) * 0.28F;
+            if (Math.abs(zoomTarget - zoomProgress) < 0.002F) zoomProgress = zoomTarget;
             if (autoSprint && client.player != null && client.options.keyForward.isPressed()
                 && !client.options.keySneak.isPressed()) client.player.setSprinting(true);
             if (omniSprint && client.player != null && !client.options.keySneak.isPressed()
