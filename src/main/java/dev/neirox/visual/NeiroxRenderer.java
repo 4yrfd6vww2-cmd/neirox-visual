@@ -14,6 +14,7 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.Matrix4f;
@@ -54,7 +55,20 @@ public final class NeiroxRenderer {
             }
         }
         if (NeiroxVisual.blockEsp) renderBlocks(context, lines, camera);
+        if (NeiroxVisual.blockOverlay) renderBlockOverlay(context, lines, camera);
         if (NeiroxVisual.hitRange) renderHitRange(context, lines, camera);
+    }
+
+
+    private static void renderBlockOverlay(WorldRenderContext context, VertexConsumer lines, Vec3d camera) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.crosshairTarget == null || !(client.crosshairTarget instanceof BlockHitResult)) return;
+        BlockPos pos = ((BlockHitResult) client.crosshairTarget).getBlockPos();
+        if (context.world().getBlockState(pos).isAir()) return;
+        Box box = new Box(pos.getX(), pos.getY(), pos.getZ(),
+            pos.getX() + 1.0, pos.getY() + 1.0, pos.getZ() + 1.0)
+            .expand(0.002).offset(-camera.x, -camera.y, -camera.z);
+        WorldRenderer.drawBox(context.matrixStack(), lines, box, 0.72F, 0.32F, 1.0F, 1.0F);
     }
 
     private static void renderHitRange(WorldRenderContext context, VertexConsumer lines, Vec3d camera) {
