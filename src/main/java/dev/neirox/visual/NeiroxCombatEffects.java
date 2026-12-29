@@ -10,8 +10,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.IdentityHashMap;
-import java.util.Iterator;
-import java.util.Map;
 
 public final class NeiroxCombatEffects {
     private static final Map<Entity, Float> LAST_HEALTH = new IdentityHashMap<>();
@@ -26,11 +24,7 @@ public final class NeiroxCombatEffects {
             LAST_HEALTH.clear();
             return;
         }
-        Iterator<Map.Entry<Entity, Float>> iterator = LAST_HEALTH.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<Entity, Float> entry = iterator.next();
-            if (entry.getKey().isRemoved()) iterator.remove();
-        }
+        if (LAST_HEALTH.size() > 512) LAST_HEALTH.clear();
         for (Entity entity : client.world.getEntities()) {
             if (!(entity instanceof LivingEntity) || entity == client.player) continue;
             LivingEntity living = (LivingEntity) entity;
