@@ -25,6 +25,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int motionBlurStrength = 50;
     public static boolean hitParticles = true, hitSound = false, killEffect = true, hitRange = false;
     public static int hitCounter = 0, hitRangeRadius = 4, hitColorMode = 0;
+    public static boolean trails = false, jumpCircles = false, swordSlash = false, customHandAnimation = false;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
     public static boolean autoSprint = false, omniSprint = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
     private static double fullbrightRestoreGamma = 1.0;
@@ -46,11 +47,13 @@ public class NeiroxVisual implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register(NeiroxRenderer::render);
         NeiroxMotionBlur.register();
         NeiroxCombatEffects.register();
+        NeiroxMotionEffects.register();
         HudRenderCallback.EVENT.register((matrices, tickDelta) -> NeiroxHud.render(matrices));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_0, "category.neirox_visual"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             NeiroxCombatEffects.tick(client);
+            NeiroxMotionEffects.tick(client);
             if (autoSprint && client.player != null && client.options.keyForward.isPressed()
                 && !client.options.keySneak.isPressed()) client.player.setSprinting(true);
             if (omniSprint && client.player != null && !client.options.keySneak.isPressed()
@@ -92,6 +95,10 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("hitRange", Boolean.toString(hitRange));
         p.setProperty("hitRangeRadius", Integer.toString(hitRangeRadius));
         p.setProperty("hitColorMode", Integer.toString(hitColorMode));
+        p.setProperty("trails", Boolean.toString(trails));
+        p.setProperty("jumpCircles", Boolean.toString(jumpCircles));
+        p.setProperty("swordSlash", Boolean.toString(swordSlash));
+        p.setProperty("customHandAnimation", Boolean.toString(customHandAnimation));
         p.setProperty("worldStretch", Boolean.toString(worldStretch));
         p.setProperty("espThroughWalls", Boolean.toString(espThroughWalls));
         p.setProperty("hudEnabled", Boolean.toString(hudEnabled));
@@ -127,6 +134,10 @@ public class NeiroxVisual implements ClientModInitializer {
         hitRange = Boolean.parseBoolean(p.getProperty("hitRange", "false"));
         hitRangeRadius = Math.max(2, Math.min(8, Integer.parseInt(p.getProperty("hitRangeRadius", "4"))));
         hitColorMode = Math.floorMod(Integer.parseInt(p.getProperty("hitColorMode", "0")), 3);
+        trails = Boolean.parseBoolean(p.getProperty("trails", "false"));
+        jumpCircles = Boolean.parseBoolean(p.getProperty("jumpCircles", "false"));
+        swordSlash = Boolean.parseBoolean(p.getProperty("swordSlash", "false"));
+        customHandAnimation = Boolean.parseBoolean(p.getProperty("customHandAnimation", "false"));
         worldStretch = Boolean.parseBoolean(p.getProperty("worldStretch", "false"));
         espThroughWalls = Boolean.parseBoolean(p.getProperty("espThroughWalls", "false"));
         hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
