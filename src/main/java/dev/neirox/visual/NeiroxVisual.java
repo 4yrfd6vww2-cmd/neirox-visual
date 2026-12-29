@@ -357,6 +357,28 @@ public class NeiroxVisual implements ClientModInitializer {
         }
     }
 
+
+    private static void fastSwap(net.minecraft.client.MinecraftClient client) {
+        if (client.player == null || client.interactionManager == null) return;
+        client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId, 45,
+            client.player.getInventory().selectedSlot, net.minecraft.screen.slot.SlotActionType.SWAP, client.player);
+    }
+
+    private static void elytraSwap(net.minecraft.client.MinecraftClient client) {
+        if (client.player == null || client.interactionManager == null) return;
+        net.minecraft.entity.player.PlayerInventory inv = client.player.getInventory();
+        int selected = -1;
+        for (int i = 0; i < 9; i++) {
+            net.minecraft.item.Item item = inv.getStack(i).getItem();
+            if (item == net.minecraft.item.Items.ELYTRA || item == net.minecraft.item.Items.DIAMOND_CHESTPLATE
+                || item == net.minecraft.item.Items.NETHERITE_CHESTPLATE || item == net.minecraft.item.Items.IRON_CHESTPLATE
+                || item == net.minecraft.item.Items.GOLDEN_CHESTPLATE || item == net.minecraft.item.Items.CHAINMAIL_CHESTPLATE
+                || item == net.minecraft.item.Items.LEATHER_CHESTPLATE) { selected = i; break; }
+        }
+        if (selected >= 0) client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId, 6,
+            selected, net.minecraft.screen.slot.SlotActionType.SWAP, client.player);
+    }
+
     public static void toggleBoundFeature(int i) {
         switch (i) {
             case 0: playerEsp = !playerEsp; break;
