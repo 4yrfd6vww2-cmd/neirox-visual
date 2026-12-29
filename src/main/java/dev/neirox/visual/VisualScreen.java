@@ -120,6 +120,35 @@ public class VisualScreen extends Screen {
         addButton(new ButtonWidget(panelX+390,panelY+8,92,22,new LiteralText("CLOSE"),b->this.client.openScreen(null)));
     }
 
+    private void bindControls(int x, int y) {
+        int pageSize = 12;
+        int pages = (NeiroxVisual.BIND_NAMES.length + pageSize - 1) / pageSize;
+        bindPage = Math.max(0, Math.min(bindPage, pages - 1));
+        for (int local = 0; local < pageSize; local++) {
+            final int index = bindPage * pageSize + local;
+            if (index >= NeiroxVisual.BIND_NAMES.length) break;
+            int col = local % 2, row = local / 2;
+            int bx = x + col * 176, by = y + row * 39;
+            String caption = NeiroxVisual.BIND_NAMES[index] + " : " + (listeningBind == index ? "PRESS KEY..." : NeiroxVisual.keyName(NeiroxVisual.bindKeys[index]));
+            addButton(new ButtonWidget(bx, by, 164, 33, new LiteralText(caption), b -> { listeningBind = index; init(); }));
+        }
+        addButton(new ButtonWidget(x, y + 239, 164, 23, new LiteralText("PREVIOUS"), b -> { bindPage = Math.max(0, bindPage - 1); listeningBind = -1; init(); }));
+        addButton(new ButtonWidget(x + 176, y + 239, 164, 23, new LiteralText("NEXT"), b -> { bindPage = Math.min(pages - 1, bindPage + 1); listeningBind = -1; init(); }));
+        addButton(new ButtonWidget(x, y + 267, 340, 23, new LiteralText("CLEAR SELECTED BIND"), b -> { if (listeningBind >= 0) { NeiroxVisual.bindKeys[listeningBind] = 0; NeiroxVisual.saveConfig(); listeningBind = -1; init(); } }));
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (listeningBind >= 0) {
+            NeiroxVisual.bindKeys[listeningBind] = keyCode == 256 ? 0 : keyCode;
+            NeiroxVisual.saveConfig();
+            listeningBind = -1;
+            init();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
     private void cfgControls(int x, int y) {
         List<String> cfgs = NeiroxVisual.listCfgs();
         int pageCount = Math.max(1, (cfgs.size() + 3) / 4);
