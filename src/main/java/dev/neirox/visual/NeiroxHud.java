@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -77,6 +78,23 @@ public final class NeiroxHud {
                     net.minecraft.client.gui.DrawableHelper.fill(matrices, cx, cy + 10,
                         cx + Math.round(80.0F * cooldown), cy + 13, 0xFFB36BFF);
                 }
+            }
+        }
+
+        if (NeiroxVisual.tntTimerHud) {
+            int timerY = 54;
+            int shownTnt = 0;
+            for (Entity entity : client.world.getEntities()) {
+                if (!(entity instanceof TntEntity)) continue;
+                double distance = client.player.distanceTo(entity);
+                if (distance > 32.0D) continue;
+                int fuse = ((TntEntity) entity).getFuse();
+                String line = "TNT  " + String.format("%.1f", Math.max(0, fuse) / 20.0F)
+                    + "s  (" + Math.round(distance) + "m)";
+                int tx = client.getWindow().getScaledWidth() - client.textRenderer.getWidth(line) - 8;
+                client.textRenderer.draw(matrices, line, tx, timerY, fuse <= 20 ? 0xFFFF5555 : 0xFFFFA6E7);
+                timerY += 12;
+                if (++shownTnt >= 5) break;
             }
         }
 
