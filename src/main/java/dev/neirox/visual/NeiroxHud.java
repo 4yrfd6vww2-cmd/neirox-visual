@@ -6,6 +6,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.entity.effect.StatusEffectInstance;
 
 public final class NeiroxHud {
     private static long fpsWindowStart = System.currentTimeMillis();
@@ -26,6 +29,10 @@ public final class NeiroxHud {
             fpsWindowStart = now;
         }
         int y = 8;
+        if (NeiroxVisual.watermarkHud) {
+            client.textRenderer.draw(matrices, "NEIROX VISUAL", 8.0F, y, 0xFFB36BFF);
+            y += 12;
+        }
         if (NeiroxVisual.fpsHud) {
             client.textRenderer.draw(matrices, "NEIROX  |  FPS " + measuredFps,
                 8.0F, y, 0xFFB36BFF);
@@ -39,6 +46,39 @@ public final class NeiroxHud {
             String coords = String.format("X %.1f  Y %.1f  Z %.1f",
                 client.player.getX(), client.player.getY(), client.player.getZ());
             client.textRenderer.draw(matrices, coords, 8.0F, y, 0xFFE7E2F0);
+        }
+
+
+        if (NeiroxVisual.armorHud) {
+            int armorX = client.getWindow().getScaledWidth() / 2 - 36;
+            int armorY = client.getWindow().getScaledHeight() - 58;
+            int slot = 0;
+            for (ItemStack stack : client.player.getArmorItems()) {
+                if (!stack.isEmpty()) client.getItemRenderer().renderInGui(stack, armorX + slot * 18, armorY);
+                slot++;
+            }
+        }
+        if (NeiroxVisual.saturationHud) {
+            String sat = "SAT " + String.format("%.1f", client.player.getHungerManager().getSaturationLevel());
+            int sx = client.getWindow().getScaledWidth() - client.textRenderer.getWidth(sat) - 8;
+            client.textRenderer.draw(matrices, sat, sx, client.getWindow().getScaledHeight() - 28, 0xFFFFD36A);
+        }
+        if (NeiroxVisual.totemHud) {
+            int count = client.player.inventory.count(Items.TOTEM_OF_UNDYING);
+            String totems = "TOTEMS " + count;
+            int tx = client.getWindow().getScaledWidth() - client.textRenderer.getWidth(totems) - 8;
+            client.textRenderer.draw(matrices, totems, tx, client.getWindow().getScaledHeight() - 16, 0xFFFFD36A);
+        }
+        if (NeiroxVisual.potionHud) {
+            int potionY = 8;
+            for (StatusEffectInstance effect : client.player.getActiveStatusEffects().values()) {
+                String name = effect.getEffectType().getName() + " " + (effect.getAmplifier() + 1);
+                int seconds = effect.getDuration() / 20;
+                String line = name + "  " + (seconds / 60) + ":" + String.format("%02d", seconds % 60);
+                int px = client.getWindow().getScaledWidth() - client.textRenderer.getWidth(line) - 8;
+                client.textRenderer.draw(matrices, line, px, potionY, 0xFFE7E2F0);
+                potionY += 11;
+            }
         }
 
         // Compact telemetry list; actual nameplates are rendered above entities in-world.
