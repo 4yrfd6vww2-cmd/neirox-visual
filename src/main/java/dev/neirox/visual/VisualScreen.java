@@ -72,6 +72,7 @@ public class VisualScreen extends Screen {
             case 3:
                 option(x,y,w,"AUTO SPRINT",NeiroxVisual.autoSprint,()->NeiroxVisual.autoSprint=!NeiroxVisual.autoSprint);
                 option(x+w+gap,y,w,"OMNI SPRINT",NeiroxVisual.omniSprint,()->NeiroxVisual.omniSprint=!NeiroxVisual.omniSprint);
+                option(x,y+48,w,"AUTO EAT",NeiroxVisual.autoEat,()->NeiroxVisual.autoEat=!NeiroxVisual.autoEat);
                 break;
             case 5:
                 option(x,y,w,"REDUCE PARTICLES",NeiroxVisual.reduceParticles,()->NeiroxVisual.reduceParticles=!NeiroxVisual.reduceParticles);
