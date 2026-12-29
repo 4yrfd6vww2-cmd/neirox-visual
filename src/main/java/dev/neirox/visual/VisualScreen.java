@@ -91,6 +91,8 @@ public class VisualScreen extends Screen {
                 option(x,y+192,w,"POTION HUD",NeiroxVisual.potionHud,()->NeiroxVisual.potionHud=!NeiroxVisual.potionHud);
                 option(x+w+gap,y+192,w,"SATURATION",NeiroxVisual.saturationHud,()->NeiroxVisual.saturationHud=!NeiroxVisual.saturationHud);
                 option(x,y+240,w,"TOTEM COUNTER",NeiroxVisual.totemHud,()->NeiroxVisual.totemHud=!NeiroxVisual.totemHud);
+                addButton(new ButtonWidget(x+w+gap,y+240,w,36,new LiteralText("EDIT HUD"),
+                    b->this.client.openScreen(new HudEditorScreen())));
                 break;
             default:
                 cfgControls(x,y);
