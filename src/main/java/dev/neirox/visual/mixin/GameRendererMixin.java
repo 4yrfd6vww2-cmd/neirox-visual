@@ -31,4 +31,12 @@ public abstract class GameRendererMixin {
         projection.multiply(Matrix4f.scale(0.78F, 1.0F, 1.0F));
         cir.setReturnValue(projection);
     }
+    @Inject(method = "getFov(Lnet/minecraft/client/render/Camera;FZ)D", at = @At("RETURN"), cancellable = true)
+    private void neirox$smoothZoom(Camera camera, float tickDelta, boolean changingFov,
+                                   CallbackInfoReturnable<Double> cir) {
+        if (NeiroxVisual.zoomProgress <= 0.001F) return;
+        double factor = 1.0D - 0.75D * NeiroxVisual.zoomProgress;
+        cir.setReturnValue(cir.getReturnValue() * factor);
+    }
+
 }
