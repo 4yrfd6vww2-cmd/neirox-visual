@@ -78,6 +78,9 @@ public class VisualScreen extends Screen {
                 option(x,y+48,w,"NO HURT CAMERA",NeiroxVisual.noHurtCamera,()->NeiroxVisual.noHurtCamera=!NeiroxVisual.noHurtCamera);
                 addButton(new ButtonWidget(x,y+96,340,28,new LiteralText("OPEN CONFIG PROFILES"),b->{activeTab=6;init();}));
                 addButton(new ButtonWidget(x,y+136,340,28,new LiteralText("SAVE SETTINGS"),b->NeiroxVisual.saveConfig()));
+                option(x,y+176,w,"INVENTORY HUD",NeiroxVisual.inventoryHud,()->NeiroxVisual.inventoryHud=!NeiroxVisual.inventoryHud);
+                option(x+w+gap,y+176,w,"KEYSTROKES",NeiroxVisual.keystrokesHud,()->NeiroxVisual.keystrokesHud=!NeiroxVisual.keystrokesHud);
+                option(x,y+224,w,"LOW HP ALERT",NeiroxVisual.lowHpHud,()->NeiroxVisual.lowHpHud=!NeiroxVisual.lowHpHud);
                 break;
             case 4:
                 option(x,y,w,"HUD",NeiroxVisual.hudEnabled,()->NeiroxVisual.hudEnabled=!NeiroxVisual.hudEnabled);
