@@ -13,6 +13,7 @@ public class VisualScreen extends Screen {
     private int cfgPage = 0;
     private int bindPage = 0;
     private int listeningBind = -1;
+    private int selectedBind = -1;
 
     protected VisualScreen() { super(new LiteralText("NEIROX VISUAL")); }
 
@@ -130,11 +131,11 @@ public class VisualScreen extends Screen {
             int col = local % 2, row = local / 2;
             int bx = x + col * 176, by = y + row * 39;
             String caption = NeiroxVisual.BIND_NAMES[index] + " : " + (listeningBind == index ? "PRESS KEY..." : NeiroxVisual.keyName(NeiroxVisual.bindKeys[index]));
-            addButton(new ButtonWidget(bx, by, 164, 33, new LiteralText(caption), b -> { listeningBind = index; init(); }));
+            addButton(new ButtonWidget(bx, by, 164, 33, new LiteralText(caption), b -> { listeningBind = index; selectedBind = index; init(); }));
         }
         addButton(new ButtonWidget(x, y + 239, 164, 23, new LiteralText("PREVIOUS"), b -> { bindPage = Math.max(0, bindPage - 1); listeningBind = -1; init(); }));
         addButton(new ButtonWidget(x + 176, y + 239, 164, 23, new LiteralText("NEXT"), b -> { bindPage = Math.min(pages - 1, bindPage + 1); listeningBind = -1; init(); }));
-        addButton(new ButtonWidget(x, y + 267, 340, 23, new LiteralText("CLEAR SELECTED BIND"), b -> { if (listeningBind >= 0) { NeiroxVisual.bindKeys[listeningBind] = 0; NeiroxVisual.saveConfig(); listeningBind = -1; init(); } }));
+        addButton(new ButtonWidget(x, y + 267, 340, 23, new LiteralText("CLEAR SELECTED BIND"), b -> { if (selectedBind >= 0) { NeiroxVisual.bindKeys[selectedBind] = 0; NeiroxVisual.saveConfig(); listeningBind = -1; selectedBind = -1; init(); } }));
     }
 
     @Override
@@ -142,6 +143,7 @@ public class VisualScreen extends Screen {
         if (listeningBind >= 0) {
             NeiroxVisual.bindKeys[listeningBind] = keyCode == 256 ? 0 : keyCode;
             NeiroxVisual.saveConfig();
+            selectedBind = listeningBind;
             listeningBind = -1;
             init();
             return true;
