@@ -20,9 +20,10 @@ A client-side Fabric mod project for Minecraft Java 1.16.5.
 - Reduced decorative particles.
 - Multiple named CFG profiles with paging, create, overwrite, load, and persistent settings.
 - Temporal Motion Blur shader effect with adjustable 0–90% intensity (requires Satin, bundled with the mod).
+- Combat visuals: colored hit particles (purple/cyan/red), optional hit sound, kill burst, configurable hit-range circle, and HUD hit counter.
 
 ## Still in development
-- Additional visual effects beyond Motion Blur.
+- Trails, jump circles, sword slash, custom hand animation, weather/atmosphere effects, expanded HUD editor, and utility modules are planned for subsequent stages.
 - In-game verification of ESP, World Stretch, Fullbright, and movement options.
 - Health and distance integrated directly into 3D nameplates (currently available in the HUD list).
 
