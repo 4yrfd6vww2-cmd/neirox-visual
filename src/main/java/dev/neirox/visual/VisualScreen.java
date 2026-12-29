@@ -83,6 +83,7 @@ public class VisualScreen extends Screen {
                 option(x+w+gap,y+176,w,"KEYSTROKES",NeiroxVisual.keystrokesHud,()->NeiroxVisual.keystrokesHud=!NeiroxVisual.keystrokesHud);
                 option(x,y+224,w,"LOW HP ALERT",NeiroxVisual.lowHpHud,()->NeiroxVisual.lowHpHud=!NeiroxVisual.lowHpHud);
                 option(x+w+gap,y+224,w,"TARGET HUD",NeiroxVisual.targetHud,()->NeiroxVisual.targetHud=!NeiroxVisual.targetHud);
+                option(x,y+272,340,"ITEM COOLDOWN HUD",NeiroxVisual.cooldownHud,()->NeiroxVisual.cooldownHud=!NeiroxVisual.cooldownHud);
                 break;
             case 4:
                 option(x,y,w,"HUD",NeiroxVisual.hudEnabled,()->NeiroxVisual.hudEnabled=!NeiroxVisual.hudEnabled);
