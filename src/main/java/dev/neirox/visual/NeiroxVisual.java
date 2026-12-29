@@ -44,7 +44,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int espColorMode = 0;
     public static KeyBinding menuKey, zoomKey;
     public static float zoomProgress = 0.0F;
-    public static final String[] BIND_NAMES = {"PLAYER ESP", "MOB ESP", "BLOCK ESP", "BLOCK OVERLAY", "MOTION BLUR", "HIT PARTICLES", "HIT SOUND", "KILL EFFECT", "HIT RANGE", "PLAYER TRAILS", "JUMP CIRCLES", "SWORD SLASH", "SAKURA WEATHER", "NEON RAIN", "AUTO SPRINT", "OMNI SPRINT", "AUTO EAT", "AUTO POTION", "AUTO RESPAWN", "FULLBRIGHT", "NO HURT CAMERA", "REDUCE PARTICLES", "HUD", "WATERMARK", "ARMOR HUD", "POTION HUD", "SATURATION", "TOTEM HUD", "INVENTORY HUD", "KEYSTROKES", "LOW HP ALERT", "TARGET HUD", "COOLDOWN HUD", "TNT TIMER", "LEAVE SERVER"};
+    public static final String[] BIND_NAMES = {"PLAYER ESP", "MOB ESP", "BLOCK ESP", "BLOCK OVERLAY", "MOTION BLUR", "HIT PARTICLES", "HIT SOUND", "KILL EFFECT", "HIT RANGE", "PLAYER TRAILS", "JUMP CIRCLES", "SWORD SLASH", "SAKURA WEATHER", "NEON RAIN", "AUTO SPRINT", "OMNI SPRINT", "AUTO EAT", "AUTO POTION", "AUTO RESPAWN", "FULLBRIGHT", "NO HURT CAMERA", "REDUCE PARTICLES", "HUD", "WATERMARK", "ARMOR HUD", "POTION HUD", "SATURATION", "TOTEM HUD", "INVENTORY HUD", "KEYSTROKES", "LOW HP ALERT", "TARGET HUD", "COOLDOWN HUD", "TNT TIMER", "LEAVE SERVER", "FAST SWAP", "ELYTRA SWAP"};
     public static final int[] bindKeys = new int[BIND_NAMES.length];
     private static final boolean[] bindWasDown = new boolean[BIND_NAMES.length];
     private static Path configPath;
@@ -344,6 +344,10 @@ public class NeiroxVisual implements ClientModInitializer {
             if (down && !bindWasDown[i] && client.currentScreen == null) {
                 if (i == 34) {
                     if (client.world != null) client.disconnect();
+                } else if (i == 35) {
+                    fastSwap(client);
+                } else if (i == 36) {
+                    elytraSwap(client);
                 } else {
                     toggleBoundFeature(i);
                     saveConfig();
