@@ -25,7 +25,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int motionBlurStrength = 50;
     public static boolean hitParticles = true, hitSound = false, killEffect = true, hitRange = false;
     public static int hitCounter = 0, hitRangeRadius = 4, hitColorMode = 0;
-    public static boolean trails = false, jumpCircles = false, swordSlash = false, customHandAnimation = false;
+    public static boolean trails = false, jumpCircles = false, swordSlash = false, customHandAnimation = false, trajectoryPreview = false;
     public static boolean sakuraWeather = false, neonRain = false;
     public static boolean watermarkHud = true, armorHud = true, potionHud = true, saturationHud = false, totemHud = true;
     public static boolean inventoryHud = false, keystrokesHud = false, lowHpHud = true, targetHud = true, cooldownHud = true, tntTimerHud = true;
@@ -44,7 +44,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int espColorMode = 0;
     public static KeyBinding menuKey, zoomKey;
     public static float zoomProgress = 0.0F;
-    public static final String[] BIND_NAMES = {"PLAYER ESP", "MOB ESP", "BLOCK ESP", "BLOCK OVERLAY", "MOTION BLUR", "HIT PARTICLES", "HIT SOUND", "KILL EFFECT", "HIT RANGE", "PLAYER TRAILS", "JUMP CIRCLES", "SWORD SLASH", "SAKURA WEATHER", "NEON RAIN", "AUTO SPRINT", "OMNI SPRINT", "AUTO EAT", "AUTO POTION", "AUTO RESPAWN", "FULLBRIGHT", "NO HURT CAMERA", "REDUCE PARTICLES", "HUD", "WATERMARK", "ARMOR HUD", "POTION HUD", "SATURATION", "TOTEM HUD", "INVENTORY HUD", "KEYSTROKES", "LOW HP ALERT", "TARGET HUD", "COOLDOWN HUD", "TNT TIMER", "LEAVE SERVER", "FAST SWAP", "ELYTRA SWAP"};
+    public static final String[] BIND_NAMES = {"PLAYER ESP", "MOB ESP", "BLOCK ESP", "BLOCK OVERLAY", "MOTION BLUR", "HIT PARTICLES", "HIT SOUND", "KILL EFFECT", "HIT RANGE", "PLAYER TRAILS", "JUMP CIRCLES", "SWORD SLASH", "SAKURA WEATHER", "NEON RAIN", "AUTO SPRINT", "OMNI SPRINT", "AUTO EAT", "AUTO POTION", "AUTO RESPAWN", "FULLBRIGHT", "NO HURT CAMERA", "REDUCE PARTICLES", "HUD", "WATERMARK", "ARMOR HUD", "POTION HUD", "SATURATION", "TOTEM HUD", "INVENTORY HUD", "KEYSTROKES", "LOW HP ALERT", "TARGET HUD", "COOLDOWN HUD", "TNT TIMER", "LEAVE SERVER", "FAST SWAP", "ELYTRA SWAP", "TRAJECTORY PREVIEW"};
     public static final int[] bindKeys = new int[BIND_NAMES.length];
     private static final boolean[] bindWasDown = new boolean[BIND_NAMES.length];
     private static Path configPath;
@@ -59,6 +59,7 @@ public class NeiroxVisual implements ClientModInitializer {
         NeiroxMotionBlur.register();
         NeiroxCombatEffects.register();
         NeiroxMotionEffects.register();
+        NeiroxTrajectoryPreview.register();
         HudRenderCallback.EVENT.register((matrices, tickDelta) -> NeiroxHud.render(matrices));
         zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.neirox_visual.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, "category.neirox_visual"));
@@ -124,6 +125,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("sakuraWeather", Boolean.toString(sakuraWeather));
         p.setProperty("neonRain", Boolean.toString(neonRain));
         p.setProperty("customHandAnimation", Boolean.toString(customHandAnimation));
+        p.setProperty("trajectoryPreview", Boolean.toString(trajectoryPreview));
         p.setProperty("watermarkHud", Boolean.toString(watermarkHud));
         p.setProperty("armorHud", Boolean.toString(armorHud));
         p.setProperty("potionHud", Boolean.toString(potionHud));
@@ -184,6 +186,7 @@ public class NeiroxVisual implements ClientModInitializer {
         sakuraWeather = Boolean.parseBoolean(p.getProperty("sakuraWeather", "false"));
         neonRain = Boolean.parseBoolean(p.getProperty("neonRain", "false"));
         customHandAnimation = Boolean.parseBoolean(p.getProperty("customHandAnimation", "false"));
+        trajectoryPreview = Boolean.parseBoolean(p.getProperty("trajectoryPreview", "false"));
         watermarkHud = Boolean.parseBoolean(p.getProperty("watermarkHud", "true"));
         armorHud = Boolean.parseBoolean(p.getProperty("armorHud", "true"));
         potionHud = Boolean.parseBoolean(p.getProperty("potionHud", "true"));
@@ -415,6 +418,7 @@ public class NeiroxVisual implements ClientModInitializer {
             case 31: targetHud = !targetHud; break;
             case 32: cooldownHud = !cooldownHud; break;
             case 33: tntTimerHud = !tntTimerHud; break;
+            case 37: trajectoryPreview = !trajectoryPreview; break;
             default: return;
         }
     }
