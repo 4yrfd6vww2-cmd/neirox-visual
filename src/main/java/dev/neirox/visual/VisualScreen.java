@@ -64,6 +64,9 @@ public class VisualScreen extends Screen {
                 String[] hitColors = {"PURPLE", "CYAN", "RED"};
                 addButton(new ButtonWidget(x,y+176,340,26,new LiteralText("HIT COLOR: "+hitColors[NeiroxVisual.hitColorMode]),
                     b->{NeiroxVisual.hitColorMode=(NeiroxVisual.hitColorMode+1)%3;NeiroxVisual.saveConfig();init();}));
+                option(x,y+208,w,"PLAYER TRAILS",NeiroxVisual.trails,()->NeiroxVisual.trails=!NeiroxVisual.trails);
+                option(x+w+gap,y+208,w,"JUMP CIRCLES",NeiroxVisual.jumpCircles,()->NeiroxVisual.jumpCircles=!NeiroxVisual.jumpCircles);
+                option(x,y+256,w,"SWORD SLASH",NeiroxVisual.swordSlash,()->NeiroxVisual.swordSlash=!NeiroxVisual.swordSlash);
                 break;
             case 3:
                 option(x,y,w,"AUTO SPRINT",NeiroxVisual.autoSprint,()->NeiroxVisual.autoSprint=!NeiroxVisual.autoSprint);
