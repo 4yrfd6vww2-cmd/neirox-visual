@@ -21,6 +21,9 @@ public final class NeiroxHud {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.world == null || client.options.hudHidden) return;
 
+        matrices.push();
+        matrices.translate(NeiroxVisual.hudOffsetX, NeiroxVisual.hudOffsetY, 0.0);
+        matrices.scale(NeiroxVisual.hudScale, NeiroxVisual.hudScale, 1.0F);
         frames++;
         long now = System.currentTimeMillis();
         if (now - fpsWindowStart >= 1000L) {
@@ -109,5 +112,6 @@ public final class NeiroxHud {
                 if (++shown >= 8) break;
             }
         }
+        matrices.pop();
     }
 }
