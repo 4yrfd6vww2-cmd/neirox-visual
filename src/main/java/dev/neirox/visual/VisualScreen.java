@@ -81,6 +81,7 @@ public class VisualScreen extends Screen {
                 option(x,y+48,w,"AUTO EAT",NeiroxVisual.autoEat,()->NeiroxVisual.autoEat=!NeiroxVisual.autoEat);
                 option(x+w+gap,y+48,w,"AUTO POTION",NeiroxVisual.autoPotion,()->NeiroxVisual.autoPotion=!NeiroxVisual.autoPotion);
                 option(x,y+96,w,"AUTO RESPAWN",NeiroxVisual.autoRespawn,()->NeiroxVisual.autoRespawn=!NeiroxVisual.autoRespawn);
+                option(x+w+gap,y+96,w,"AUTO TOTEM",NeiroxVisual.autoTotem,()->NeiroxVisual.autoTotem=!NeiroxVisual.autoTotem);
                 break;
             case 5:
                 option(x,y,w,"REDUCE PARTICLES",NeiroxVisual.reduceParticles,()->NeiroxVisual.reduceParticles=!NeiroxVisual.reduceParticles);
