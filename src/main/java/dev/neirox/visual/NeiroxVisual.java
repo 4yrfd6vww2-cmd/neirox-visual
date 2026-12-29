@@ -27,6 +27,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int hitCounter = 0, hitRangeRadius = 4, hitColorMode = 0;
     public static boolean trails = false, jumpCircles = false, swordSlash = false, customHandAnimation = false;
     public static boolean watermarkHud = true, armorHud = true, potionHud = true, saturationHud = false, totemHud = true;
+    public static boolean inventoryHud = false, keystrokesHud = false, lowHpHud = true;
     public static int hudOffsetX = 0, hudOffsetY = 0;
     public static float hudScale = 1.0F;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
@@ -107,6 +108,9 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("potionHud", Boolean.toString(potionHud));
         p.setProperty("saturationHud", Boolean.toString(saturationHud));
         p.setProperty("totemHud", Boolean.toString(totemHud));
+        p.setProperty("inventoryHud", Boolean.toString(inventoryHud));
+        p.setProperty("keystrokesHud", Boolean.toString(keystrokesHud));
+        p.setProperty("lowHpHud", Boolean.toString(lowHpHud));
         p.setProperty("hudOffsetX", Integer.toString(hudOffsetX));
         p.setProperty("hudOffsetY", Integer.toString(hudOffsetY));
         p.setProperty("hudScale", Float.toString(hudScale));
@@ -154,6 +158,9 @@ public class NeiroxVisual implements ClientModInitializer {
         potionHud = Boolean.parseBoolean(p.getProperty("potionHud", "true"));
         saturationHud = Boolean.parseBoolean(p.getProperty("saturationHud", "false"));
         totemHud = Boolean.parseBoolean(p.getProperty("totemHud", "true"));
+        inventoryHud = Boolean.parseBoolean(p.getProperty("inventoryHud", "false"));
+        keystrokesHud = Boolean.parseBoolean(p.getProperty("keystrokesHud", "false"));
+        lowHpHud = Boolean.parseBoolean(p.getProperty("lowHpHud", "true"));
         hudOffsetX = Math.max(-500, Math.min(500, Integer.parseInt(p.getProperty("hudOffsetX", "0"))));
         hudOffsetY = Math.max(-300, Math.min(300, Integer.parseInt(p.getProperty("hudOffsetY", "0"))));
         hudScale = Math.max(0.75F, Math.min(1.5F, Float.parseFloat(p.getProperty("hudScale", "1.0"))));
