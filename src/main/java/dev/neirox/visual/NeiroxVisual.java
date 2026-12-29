@@ -321,7 +321,7 @@ public class NeiroxVisual implements ClientModInitializer {
             if (!healing) continue;
             autoPotionPreviousSlot = client.player.inventory.selectedSlot;
             client.player.inventory.selectedSlot = slot;
-            client.interactionManager.interactItem(client.player, net.minecraft.util.Hand.MAIN_HAND);
+            client.interactionManager.interactItem(client.player, client.world, net.minecraft.util.Hand.MAIN_HAND);
             client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
             autoPotionRestoreTicks = 4;
             autoPotionCooldown = 60;
