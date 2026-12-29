@@ -8,12 +8,15 @@ import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.hit.EntityHitResult;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
 
 public final class NeiroxCombatEffects {
     private static final Map<Entity, Float> LAST_HEALTH = new IdentityHashMap<>();
+    private static Entity pendingTarget;
+    private static int pendingTicks;
     private NeiroxCombatEffects() {}
 
     public static void register() {
@@ -26,12 +29,22 @@ public final class NeiroxCombatEffects {
             return;
         }
         if (LAST_HEALTH.size() > 512) LAST_HEALTH.clear();
+        if (client.options.keyAttack.wasPressed() && client.crosshairTarget instanceof EntityHitResult) {
+            pendingTarget = ((EntityHitResult) client.crosshairTarget).getEntity();
+            pendingTicks = 8;
+        } else if (pendingTicks > 0) {
+            pendingTicks--;
+        } else {
+            pendingTarget = null;
+        }
         for (Entity entity : client.world.getEntities()) {
             if (!(entity instanceof LivingEntity) || entity == client.player) continue;
             LivingEntity living = (LivingEntity) entity;
             float health = living.getHealth();
             Float previous = LAST_HEALTH.put(entity, health);
-            if (previous == null || health >= previous.floatValue() - 0.05F) continue;
+            if (previous == null || health >= previous.floatValue() - 0.05F || entity != pendingTarget) continue;
+            pendingTarget = null;
+            pendingTicks = 0;
 
             NeiroxVisual.hitCounter++;
             if (NeiroxVisual.hitParticles) {
