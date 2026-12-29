@@ -32,9 +32,9 @@ public class NeiroxVisual implements ClientModInitializer {
     public static int hudOffsetX = 0, hudOffsetY = 0;
     public static float hudScale = 1.0F;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
-    public static boolean autoSprint = false, omniSprint = false, autoEat = false, autoRespawn = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
+    public static boolean autoSprint = false, omniSprint = false, autoEat = false, autoRespawn = false, autoPotion = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
     private static boolean autoEatActive = false, autoEatWasUsing = false;
-    private static int autoEatPreviousSlot = -1, autoEatDelay = 0, autoRespawnTicks = 0;
+    private static int autoEatPreviousSlot = -1, autoEatDelay = 0, autoRespawnTicks = 0, autoPotionCooldown = 0, autoPotionRestoreTicks = 0, autoPotionPreviousSlot = -1;
     private static double fullbrightRestoreGamma = 1.0;
     private static boolean fullbrightApplied = false;
     private static boolean fullbrightRestorePending = false;
@@ -67,6 +67,7 @@ public class NeiroxVisual implements ClientModInitializer {
             NeiroxAtmosphereEffects.tick(client);
             tickAutoEat(client);
             tickAutoRespawn(client);
+            tickAutoPotion(client);
             float zoomTarget = zoomKey.isPressed() ? 1.0F : 0.0F;
             zoomProgress += (zoomTarget - zoomProgress) * 0.28F;
             if (Math.abs(zoomTarget - zoomProgress) < 0.002F) zoomProgress = zoomTarget;
@@ -141,6 +142,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("omniSprint", Boolean.toString(omniSprint));
         p.setProperty("autoEat", Boolean.toString(autoEat));
         p.setProperty("autoRespawn", Boolean.toString(autoRespawn));
+        p.setProperty("autoPotion", Boolean.toString(autoPotion));
         p.setProperty("reduceParticles", Boolean.toString(reduceParticles));
         p.setProperty("fullbright", Boolean.toString(fullbright));
         p.setProperty("noHurtCamera", Boolean.toString(noHurtCamera));
@@ -199,6 +201,7 @@ public class NeiroxVisual implements ClientModInitializer {
         omniSprint = Boolean.parseBoolean(p.getProperty("omniSprint", "false"));
         autoEat = Boolean.parseBoolean(p.getProperty("autoEat", "false"));
         autoRespawn = Boolean.parseBoolean(p.getProperty("autoRespawn", "false"));
+        autoPotion = Boolean.parseBoolean(p.getProperty("autoPotion", "false"));
         reduceParticles = Boolean.parseBoolean(p.getProperty("reduceParticles", "false"));
         fullbright = Boolean.parseBoolean(p.getProperty("fullbright", "false"));
         fullbrightRestorePending = fullbright;
@@ -291,6 +294,38 @@ public class NeiroxVisual implements ClientModInitializer {
         } catch (Exception e) {
             System.err.println("[NEIROX] Could not load cfg: " + e.getMessage());
             return false;
+        }
+    }
+
+
+    private static void tickAutoPotion(net.minecraft.client.MinecraftClient client) {
+        if (client.player == null || client.world == null || !autoPotion) {
+            autoPotionCooldown = 0;
+            autoPotionRestoreTicks = 0;
+            autoPotionPreviousSlot = -1;
+            return;
+        }
+        if (autoPotionCooldown > 0) autoPotionCooldown--;
+        if (autoPotionRestoreTicks > 0 && --autoPotionRestoreTicks == 0) {
+            if (autoPotionPreviousSlot >= 0) client.player.inventory.selectedSlot = autoPotionPreviousSlot;
+            autoPotionPreviousSlot = -1;
+        }
+        if (autoPotionCooldown > 0 || autoPotionRestoreTicks > 0 || client.currentScreen != null
+            || client.player.getHealth() > 8.0F || client.player.isUsingItem()
+            || client.interactionManager == null) return;
+        for (int slot = 0; slot < 9; slot++) {
+            net.minecraft.item.ItemStack stack = client.player.inventory.getStack(slot);
+            if (stack.getItem() != net.minecraft.item.Items.SPLASH_POTION) continue;
+            boolean healing = net.minecraft.potion.PotionUtil.getPotion(stack).getEffects().stream()
+                .anyMatch(effect -> effect.getEffectType() == net.minecraft.entity.effect.StatusEffects.INSTANT_HEALTH);
+            if (!healing) continue;
+            autoPotionPreviousSlot = client.player.inventory.selectedSlot;
+            client.player.inventory.selectedSlot = slot;
+            client.interactionManager.interactItem(client.player, net.minecraft.util.Hand.MAIN_HAND);
+            client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+            autoPotionRestoreTicks = 4;
+            autoPotionCooldown = 60;
+            break;
         }
     }
 
