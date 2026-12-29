@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Properties;
 
 public class NeiroxVisual implements ClientModInitializer {
-    public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false;
+    public static boolean fpsBoost = false, playerEsp = false, mobEsp = false, blockEsp = false, blockOverlay = false;
     public static boolean motionBlur = false, worldStretch = false, espThroughWalls = false;
     public static int motionBlurStrength = 50;
     public static boolean hitParticles = true, hitSound = false, killEffect = true, hitRange = false;
@@ -99,6 +99,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("playerEsp", Boolean.toString(playerEsp));
         p.setProperty("mobEsp", Boolean.toString(mobEsp));
         p.setProperty("blockEsp", Boolean.toString(blockEsp));
+        p.setProperty("blockOverlay", Boolean.toString(blockOverlay));
         p.setProperty("motionBlur", Boolean.toString(motionBlur));
         p.setProperty("motionBlurStrength", Integer.toString(motionBlurStrength));
         p.setProperty("hitParticles", Boolean.toString(hitParticles));
@@ -152,6 +153,7 @@ public class NeiroxVisual implements ClientModInitializer {
         playerEsp = Boolean.parseBoolean(p.getProperty("playerEsp", "false"));
         mobEsp = Boolean.parseBoolean(p.getProperty("mobEsp", "false"));
         blockEsp = Boolean.parseBoolean(p.getProperty("blockEsp", "false"));
+        blockOverlay = Boolean.parseBoolean(p.getProperty("blockOverlay", "false"));
         motionBlur = Boolean.parseBoolean(p.getProperty("motionBlur", "false"));
         motionBlurStrength = Math.max(0, Math.min(90, Integer.parseInt(p.getProperty("motionBlurStrength", "50"))));
         hitParticles = Boolean.parseBoolean(p.getProperty("hitParticles", "true"));
