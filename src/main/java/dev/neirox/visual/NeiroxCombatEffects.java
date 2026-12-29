@@ -10,6 +10,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.IdentityHashMap;
+import java.util.Map;
 
 public final class NeiroxCombatEffects {
     private static final Map<Entity, Float> LAST_HEALTH = new IdentityHashMap<>();
