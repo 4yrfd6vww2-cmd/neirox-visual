@@ -26,6 +26,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean hitParticles = true, hitSound = false, killEffect = true, hitRange = false;
     public static int hitCounter = 0, hitRangeRadius = 4, hitColorMode = 0;
     public static boolean trails = false, jumpCircles = false, swordSlash = false, customHandAnimation = false;
+    public static boolean watermarkHud = true, armorHud = true, potionHud = true, saturationHud = false, totemHud = true;
     public static boolean hudEnabled = true, coordinatesHud = true, fpsHud = true;
     public static boolean autoSprint = false, omniSprint = false, reduceParticles = false, fullbright = false, noHurtCamera = false;
     private static double fullbrightRestoreGamma = 1.0;
@@ -99,6 +100,11 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("jumpCircles", Boolean.toString(jumpCircles));
         p.setProperty("swordSlash", Boolean.toString(swordSlash));
         p.setProperty("customHandAnimation", Boolean.toString(customHandAnimation));
+        p.setProperty("watermarkHud", Boolean.toString(watermarkHud));
+        p.setProperty("armorHud", Boolean.toString(armorHud));
+        p.setProperty("potionHud", Boolean.toString(potionHud));
+        p.setProperty("saturationHud", Boolean.toString(saturationHud));
+        p.setProperty("totemHud", Boolean.toString(totemHud));
         p.setProperty("worldStretch", Boolean.toString(worldStretch));
         p.setProperty("espThroughWalls", Boolean.toString(espThroughWalls));
         p.setProperty("hudEnabled", Boolean.toString(hudEnabled));
@@ -138,6 +144,11 @@ public class NeiroxVisual implements ClientModInitializer {
         jumpCircles = Boolean.parseBoolean(p.getProperty("jumpCircles", "false"));
         swordSlash = Boolean.parseBoolean(p.getProperty("swordSlash", "false"));
         customHandAnimation = Boolean.parseBoolean(p.getProperty("customHandAnimation", "false"));
+        watermarkHud = Boolean.parseBoolean(p.getProperty("watermarkHud", "true"));
+        armorHud = Boolean.parseBoolean(p.getProperty("armorHud", "true"));
+        potionHud = Boolean.parseBoolean(p.getProperty("potionHud", "true"));
+        saturationHud = Boolean.parseBoolean(p.getProperty("saturationHud", "false"));
+        totemHud = Boolean.parseBoolean(p.getProperty("totemHud", "true"));
         worldStretch = Boolean.parseBoolean(p.getProperty("worldStretch", "false"));
         espThroughWalls = Boolean.parseBoolean(p.getProperty("espThroughWalls", "false"));
         hudEnabled = Boolean.parseBoolean(p.getProperty("hudEnabled", "true"));
