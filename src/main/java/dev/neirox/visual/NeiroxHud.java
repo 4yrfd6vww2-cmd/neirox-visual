@@ -9,6 +9,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.util.hit.EntityHitResult;
 
 public final class NeiroxHud {
     private static long fpsWindowStart = System.currentTimeMillis();
@@ -87,6 +88,22 @@ public final class NeiroxHud {
             client.textRenderer.draw(matrices, left + " " + back + " " + right, kx, ky + 11, 0xFFE7E2F0);
             client.textRenderer.draw(matrices, jump, kx + 4, ky + 22, 0xFFB36BFF);
         }
+
+        if (NeiroxVisual.targetHud && client.crosshairTarget instanceof EntityHitResult) {
+            Entity target = ((EntityHitResult) client.crosshairTarget).getEntity();
+            if (target instanceof LivingEntity && target.isAlive()) {
+                LivingEntity living = (LivingEntity) target;
+                String targetName = living.getDisplayName().asString();
+                String healthText = Math.round(living.getHealth()) + " / " + Math.round(living.getMaxHealth()) + " HP";
+                int boxWidth = Math.max(client.textRenderer.getWidth(targetName), client.textRenderer.getWidth(healthText)) + 18;
+                int tx = (client.getWindow().getScaledWidth() - boxWidth) / 2;
+                int ty = client.getWindow().getScaledHeight() - 92;
+                net.minecraft.client.gui.DrawableHelper.fill(matrices, tx, ty, tx + boxWidth, ty + 34, 0xB0181422);
+                client.textRenderer.draw(matrices, targetName, tx + 8, ty + 5, 0xFFB36BFF);
+                client.textRenderer.draw(matrices, healthText, tx + 8, ty + 18, 0xFFE7E2F0);
+            }
+        }
+
         if (NeiroxVisual.lowHpHud && client.player.getHealth() <= 6.0F) {
             String warning = "LOW HP!";
             int wx = (client.getWindow().getScaledWidth() - client.textRenderer.getWidth(warning)) / 2;
