@@ -55,8 +55,12 @@ public class VisualScreen extends Screen {
                 addButton(new ButtonWidget(x+w+gap,y,164,36,
                     new LiteralText("INTENSITY: "+NeiroxVisual.motionBlurStrength+"%"),
                     b->{NeiroxVisual.motionBlurStrength=NeiroxVisual.motionBlurStrength>=90?0:NeiroxVisual.motionBlurStrength+10;NeiroxVisual.saveConfig();init();}));
-                addButton(new ButtonWidget(x,y+48,340,24,new LiteralText("TEMPORAL BLEND  |  0-90%"),
-                    b->{})).active = false;
+                option(x,y+48,w,"HIT PARTICLES",NeiroxVisual.hitParticles,()->NeiroxVisual.hitParticles=!NeiroxVisual.hitParticles);
+                option(x+w+gap,y+48,w,"HIT SOUND",NeiroxVisual.hitSound,()->NeiroxVisual.hitSound=!NeiroxVisual.hitSound);
+                option(x,y+96,w,"KILL EFFECT",NeiroxVisual.killEffect,()->NeiroxVisual.killEffect=!NeiroxVisual.killEffect);
+                option(x+w+gap,y+96,w,"HIT RANGE BUBBLE",NeiroxVisual.hitRange,()->NeiroxVisual.hitRange=!NeiroxVisual.hitRange);
+                addButton(new ButtonWidget(x,y+144,340,26,new LiteralText("HIT RANGE: "+NeiroxVisual.hitRangeRadius+" BLOCKS"),
+                    b->{NeiroxVisual.hitRangeRadius=NeiroxVisual.hitRangeRadius>=8?2:NeiroxVisual.hitRangeRadius+1;NeiroxVisual.saveConfig();init();}));
                 break;
             case 3:
                 option(x,y,w,"AUTO SPRINT",NeiroxVisual.autoSprint,()->NeiroxVisual.autoSprint=!NeiroxVisual.autoSprint);
