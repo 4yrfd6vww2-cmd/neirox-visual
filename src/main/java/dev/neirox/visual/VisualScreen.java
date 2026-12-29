@@ -7,10 +7,12 @@ import net.minecraft.text.LiteralText;
 import java.util.List;
 
 public class VisualScreen extends Screen {
-    private static final String[] TABS = {"ESP", "GAME", "VISUALS", "MOVEMENT", "PLAYER", "MISC", "CONFIG"};
+    private static final String[] TABS = {"ESP", "GAME", "VISUALS", "MOVEMENT", "PLAYER", "MISC", "CONFIG", "BIND"};
     private int activeTab = 0;
     private String selectedCfg;
     private int cfgPage = 0;
+    private int bindPage = 0;
+    private int listeningBind = -1;
 
     protected VisualScreen() { super(new LiteralText("NEIROX VISUAL")); }
 
@@ -106,8 +108,13 @@ public class VisualScreen extends Screen {
                 addButton(new ButtonWidget(x+w+gap,y+240,w,36,new LiteralText("EDIT HUD"),
                     b->this.client.openScreen(new HudEditorScreen())));
                 break;
-            default:
+            case 6:
                 cfgControls(x,y);
+                break;
+            case 7:
+                bindControls(x,y);
+                break;
+            default:
                 break;
         }
         addButton(new ButtonWidget(panelX+390,panelY+8,92,22,new LiteralText("CLOSE"),b->this.client.openScreen(null)));
