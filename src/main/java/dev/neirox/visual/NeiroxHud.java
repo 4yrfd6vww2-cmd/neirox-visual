@@ -31,6 +31,10 @@ public final class NeiroxHud {
                 8.0F, y, 0xFFB36BFF);
             y += 12;
         }
+        if (NeiroxVisual.hitCounter > 0) {
+            String hits = "HITS " + NeiroxVisual.hitCounter;
+            client.textRenderer.draw(matrices, hits, 8.0F, y + 12, 0xFFFFA6E7);
+        }
         if (NeiroxVisual.coordinatesHud) {
             String coords = String.format("X %.1f  Y %.1f  Z %.1f",
                 client.player.getX(), client.player.getY(), client.player.getZ());
