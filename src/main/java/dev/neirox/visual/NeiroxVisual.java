@@ -117,6 +117,7 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("inventoryHud", Boolean.toString(inventoryHud));
         p.setProperty("keystrokesHud", Boolean.toString(keystrokesHud));
         p.setProperty("lowHpHud", Boolean.toString(lowHpHud));
+        p.setProperty("targetHud", Boolean.toString(targetHud));
         p.setProperty("hudOffsetX", Integer.toString(hudOffsetX));
         p.setProperty("hudOffsetY", Integer.toString(hudOffsetY));
         p.setProperty("hudScale", Float.toString(hudScale));
@@ -167,6 +168,7 @@ public class NeiroxVisual implements ClientModInitializer {
         inventoryHud = Boolean.parseBoolean(p.getProperty("inventoryHud", "false"));
         keystrokesHud = Boolean.parseBoolean(p.getProperty("keystrokesHud", "false"));
         lowHpHud = Boolean.parseBoolean(p.getProperty("lowHpHud", "true"));
+        targetHud = Boolean.parseBoolean(p.getProperty("targetHud", "true"));
         hudOffsetX = Math.max(-500, Math.min(500, Integer.parseInt(p.getProperty("hudOffsetX", "0"))));
         hudOffsetY = Math.max(-300, Math.min(300, Integer.parseInt(p.getProperty("hudOffsetY", "0"))));
         hudScale = Math.max(0.75F, Math.min(1.5F, Float.parseFloat(p.getProperty("hudScale", "1.0"))));
