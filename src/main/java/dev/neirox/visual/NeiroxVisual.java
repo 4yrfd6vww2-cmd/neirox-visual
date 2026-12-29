@@ -26,6 +26,7 @@ public class NeiroxVisual implements ClientModInitializer {
     public static boolean hitParticles = true, hitSound = false, killEffect = true, hitRange = false;
     public static int hitCounter = 0, hitRangeRadius = 4, hitColorMode = 0;
     public static boolean trails = false, jumpCircles = false, swordSlash = false, customHandAnimation = false;
+    public static boolean sakuraWeather = false, neonRain = false;
     public static boolean watermarkHud = true, armorHud = true, potionHud = true, saturationHud = false, totemHud = true;
     public static boolean inventoryHud = false, keystrokesHud = false, lowHpHud = true;
     public static int hudOffsetX = 0, hudOffsetY = 0;
@@ -61,6 +62,7 @@ public class NeiroxVisual implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             NeiroxCombatEffects.tick(client);
             NeiroxMotionEffects.tick(client);
+            NeiroxAtmosphereEffects.tick(client);
             float zoomTarget = zoomKey.isPressed() ? 1.0F : 0.0F;
             zoomProgress += (zoomTarget - zoomProgress) * 0.28F;
             if (Math.abs(zoomTarget - zoomProgress) < 0.002F) zoomProgress = zoomTarget;
@@ -108,6 +110,8 @@ public class NeiroxVisual implements ClientModInitializer {
         p.setProperty("trails", Boolean.toString(trails));
         p.setProperty("jumpCircles", Boolean.toString(jumpCircles));
         p.setProperty("swordSlash", Boolean.toString(swordSlash));
+        p.setProperty("sakuraWeather", Boolean.toString(sakuraWeather));
+        p.setProperty("neonRain", Boolean.toString(neonRain));
         p.setProperty("customHandAnimation", Boolean.toString(customHandAnimation));
         p.setProperty("watermarkHud", Boolean.toString(watermarkHud));
         p.setProperty("armorHud", Boolean.toString(armorHud));
@@ -159,6 +163,8 @@ public class NeiroxVisual implements ClientModInitializer {
         trails = Boolean.parseBoolean(p.getProperty("trails", "false"));
         jumpCircles = Boolean.parseBoolean(p.getProperty("jumpCircles", "false"));
         swordSlash = Boolean.parseBoolean(p.getProperty("swordSlash", "false"));
+        sakuraWeather = Boolean.parseBoolean(p.getProperty("sakuraWeather", "false"));
+        neonRain = Boolean.parseBoolean(p.getProperty("neonRain", "false"));
         customHandAnimation = Boolean.parseBoolean(p.getProperty("customHandAnimation", "false"));
         watermarkHud = Boolean.parseBoolean(p.getProperty("watermarkHud", "true"));
         armorHud = Boolean.parseBoolean(p.getProperty("armorHud", "true"));
