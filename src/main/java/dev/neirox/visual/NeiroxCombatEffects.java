@@ -32,6 +32,10 @@ public final class NeiroxCombatEffects {
         if (client.options.keyAttack.wasPressed() && client.crosshairTarget instanceof EntityHitResult) {
             pendingTarget = ((EntityHitResult) client.crosshairTarget).getEntity();
             pendingTicks = 8;
+            if (NeiroxVisual.swordSlash) {
+                Vec3d slashPos = pendingTarget.getPos().add(0.0, pendingTarget.getHeight() * 0.5, 0.0);
+                client.world.addParticle(ParticleTypes.SWEEP_ATTACK, slashPos.x, slashPos.y, slashPos.z, 0.0, 0.0, 0.0);
+            }
         } else if (pendingTicks > 0) {
             pendingTicks--;
         } else {
