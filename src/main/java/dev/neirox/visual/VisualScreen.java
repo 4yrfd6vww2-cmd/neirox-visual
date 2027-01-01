@@ -264,8 +264,11 @@ public class VisualScreen extends Screen {
         fill(matrices,x+1,y+1,right-1,y+39,0xFF17131F);
         fill(matrices,x+130,y+42,x+131,bottom-12,0xFF30213F);
         textRenderer.draw(matrices,"NEIROX",x+16,y+10,0xFFFFFFFF);
-        textRenderer.draw(matrices,"VISUAL",x+75,y+10,0xFFB36BFF);\n        fill(matrices,right-92,y+13,right-82,y+23,0xFFB36BFF);\n        textRenderer.draw(matrices,"ACTIVE",right-76,y+15,0xFFBFA6D6);
-        textRenderer.draw(matrices,TABS[activeTab],x+145,y+17,0xFFB36BFF);\n        fill(matrices,x+142,y+32,right-12,y+33,0xFF292033);
+        textRenderer.draw(matrices,"VISUAL",x+75,y+10,0xFFB36BFF);
+        fill(matrices,right-92,y+13,right-82,y+23,0xFFB36BFF);
+        textRenderer.draw(matrices,"ACTIVE",right-76,y+15,0xFFBFA6D6);
+        textRenderer.draw(matrices,TABS[activeTab],x+145,y+17,0xFFB36BFF);
+        fill(matrices,x+142,y+32,right-12,y+33,0xFF292033);
         if (activeTab == 6) {
             textRenderer.draw(matrices,"SAVED PROFILES",x+143,y+38,0xFFB36BFF);
             if (NeiroxVisual.listCfgs().isEmpty()) textRenderer.draw(matrices,"No profiles yet - press SAVE CFG",x+143,y+82,0xFF9995A3);
