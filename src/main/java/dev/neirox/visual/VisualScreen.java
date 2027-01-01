@@ -153,10 +153,12 @@ public class VisualScreen extends Screen {
             return super.mouseScrolled(mouseX, mouseY, amount);
         }
 
+        // Keep the content area scrollable on every tab that extends below its viewport.
         int maxScroll;
         switch (activeTab) {
-            case 5: maxScroll = 38; break;
-            case 7: maxScroll = 24; break;
+            case 2: maxScroll = 24; break; // Visual effects
+            case 5: maxScroll = 38; break; // Misc + HUD widgets
+            case 7: maxScroll = 24; break; // Keybind list
             default: maxScroll = 0; break;
         }
         if (maxScroll == 0) return true;
