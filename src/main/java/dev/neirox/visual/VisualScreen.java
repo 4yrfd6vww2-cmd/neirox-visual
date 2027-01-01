@@ -6,6 +6,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class VisualScreen extends Screen {
     private static final String[] TABS = {"ESP", "GAME", "VISUALS", "MOVEMENT", "PLAYER", "MISC", "CONFIG", "BIND"};
@@ -16,33 +18,73 @@ public class VisualScreen extends Screen {
     private int listeningBind = -1;
     private int selectedBind = -1;
     private int scrollOffset = 0;
+    private static final Map<String, Float> TOGGLE_ANIMATIONS = new HashMap<>();
 
     private static final class NeonButton extends ButtonWidget {
+        private float hoverProgress = 0.0F;
+        private long lastFrameNanos = System.nanoTime();
+
         NeonButton(int x, int y, int width, int height, LiteralText message, PressAction action) {
             super(x, y, width, height, message, action);
         }
 
+        private static int blend(int from, int to, float amount) {
+            amount = Math.max(0.0F, Math.min(1.0F, amount));
+            int a = (from >>> 24) & 255, r = (from >>> 16) & 255;
+            int g = (from >>> 8) & 255, b = from & 255;
+            int ta = (to >>> 24) & 255, tr = (to >>> 16) & 255;
+            int tg = (to >>> 8) & 255, tb = to & 255;
+            int na = (int)(a + (ta - a) * amount);
+            int nr = (int)(r + (tr - r) * amount);
+            int ng = (int)(g + (tg - g) * amount);
+            int nb = (int)(b + (tb - b) * amount);
+            return (na << 24) | (nr << 16) | (ng << 8) | nb;
+        }
+
         @Override
         public void renderButton(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+            long now = System.nanoTime();
+            float frame = Math.min(0.05F, Math.max(0.0F, (now - lastFrameNanos) / 1000000000.0F));
+            lastFrameNanos = now;
             boolean hover = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
+            float targetHover = hover && active ? 1.0F : 0.0F;
+            hoverProgress += (targetHover - hoverProgress) * Math.min(1.0F, frame * 13.0F);
             String label = getMessage().getString();
             boolean toggle = label.endsWith("[ON]") || label.endsWith("[OFF]");
             boolean enabled = label.endsWith("[ON]");
-            int background = !active ? 0xFF15131B : (hover ? 0xFF292033 : 0xFF1D1926);
+            int background = blend(0xFF1D1926, 0xFF30243D, hoverProgress);
+            if (!active) background = 0xFF15131B;
             fill(matrices, x, y, x + width, y + height, background);
-            fill(matrices, x, y, x + 2, y + height, active ? (toggle && enabled ? 0xFFB36BFF : 0xFF76508F) : 0xFF51465C);
-            if (hover) fill(matrices, x + 2, y + height - 2, x + width, y + height, 0xFFB36BFF);
-            int color = !active ? 0xFF77717F : (hover ? 0xFFFFFFFF : 0xFFE5DDED);
+
+            int accent = blend(0xFF51465C, enabled && toggle ? 0xFFCE8BFF : 0xFF76508F, toggle ? 1.0F : hoverProgress);
+            if (!active) accent = 0xFF51465C;
+            fill(matrices, x, y, x + 3, y + height, accent);
+            if (hoverProgress > 0.01F) {
+                int glow = blend(0x002D1C3B, 0x667B42A8, hoverProgress);
+                fill(matrices, x + 3, y + height - 2, x + width, y + height, glow);
+            }
+
+            int color = !active ? 0xFF77717F : blend(0xFFE5DDED, 0xFFFFFFFF, hoverProgress);
             MinecraftClient client = MinecraftClient.getInstance();
             int textY = y + (height - 8) / 2;
             if (toggle) {
                 String title = label.substring(0, label.length() - 6).trim();
                 client.textRenderer.draw(matrices, title, x + 11, textY, color);
-                int pillWidth = 34, pillX = x + width - pillWidth - 8;
-                fill(matrices, pillX, y + 8, pillX + pillWidth, y + height - 8, enabled ? 0xFF57377A : 0xFF302B36);
-                int dot = enabled ? 0xFFDAA6FF : 0xFF77717F;
-                fill(matrices, pillX + 5, y + height / 2 - 2, pillX + 9, y + height / 2 + 2, dot);
-                client.textRenderer.draw(matrices, enabled ? "ON" : "OFF", pillX + 13, textY, enabled ? 0xFFE8C9FF : 0xFF99939F);
+                int pillWidth = 38, pillX = x + width - pillWidth - 8;
+                String animationKey = x + ":" + y + ":" + title;
+                float target = enabled ? 1.0F : 0.0F;
+                float current = TOGGLE_ANIMATIONS.containsKey(animationKey)
+                    ? TOGGLE_ANIMATIONS.get(animationKey) : target;
+                current += (target - current) * Math.min(1.0F, frame * 11.0F);
+                TOGGLE_ANIMATIONS.put(animationKey, current);
+                int pillColor = blend(0xFF302B36, 0xFF57377A, current);
+                fill(matrices, pillX, y + 7, pillX + pillWidth, y + height - 7, pillColor);
+                int knobX = pillX + 5 + Math.round(current * 20.0F);
+                fill(matrices, knobX, y + height / 2 - 4, knobX + 8, y + height / 2 + 4,
+                    blend(0xFF88818F, 0xFFE8C9FF, current));
+                String state = enabled ? "ON" : "OFF";
+                client.textRenderer.draw(matrices, state, pillX + 15, textY,
+                    enabled ? 0xFFE8C9FF : 0xFFAAA3B0);
             } else {
                 int textX = x + Math.max(10, (width - client.textRenderer.getWidth(getMessage())) / 2);
                 client.textRenderer.draw(matrices, getMessage(), textX, textY, color);
