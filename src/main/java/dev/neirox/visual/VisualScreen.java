@@ -25,14 +25,28 @@ public class VisualScreen extends Screen {
         @Override
         public void renderButton(MatrixStack matrices, int mouseX, int mouseY, float delta) {
             boolean hover = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
-            int background = !active ? 0xFF17151D : (hover ? 0xFF30213F : 0xFF211B2B);
+            String label = getMessage().getString();
+            boolean toggle = label.endsWith("[ON]") || label.endsWith("[OFF]");
+            boolean enabled = label.endsWith("[ON]");
+            int background = !active ? 0xFF15131B : (hover ? 0xFF292033 : 0xFF1D1926);
             fill(matrices, x, y, x + width, y + height, background);
-            fill(matrices, x, y, x + 2, y + height, active ? 0xFF9B55E8 : 0xFF51465C);
+            fill(matrices, x, y, x + 2, y + height, active ? (toggle && enabled ? 0xFFB36BFF : 0xFF76508F) : 0xFF51465C);
             if (hover) fill(matrices, x + 2, y + height - 2, x + width, y + height, 0xFFB36BFF);
-            int color = !active ? 0xFF77717F : (hover ? 0xFFFFFFFF : 0xFFE2D9EC);
-            net.minecraft.client.MinecraftClient client = MinecraftClient.getInstance();
-            int textX = x + Math.max(7, (width - client.textRenderer.getWidth(getMessage())) / 2);
-            client.textRenderer.draw(matrices, getMessage(), textX, y + (height - 8) / 2, color);
+            int color = !active ? 0xFF77717F : (hover ? 0xFFFFFFFF : 0xFFE5DDED);
+            MinecraftClient client = MinecraftClient.getInstance();
+            int textY = y + (height - 8) / 2;
+            if (toggle) {
+                String title = label.substring(0, label.length() - 6).trim();
+                client.textRenderer.draw(matrices, title, x + 11, textY, color);
+                int pillWidth = 34, pillX = x + width - pillWidth - 8;
+                fill(matrices, pillX, y + 8, pillX + pillWidth, y + height - 8, enabled ? 0xFF57377A : 0xFF302B36);
+                int dot = enabled ? 0xFFDAA6FF : 0xFF77717F;
+                fill(matrices, pillX + 5, y + height / 2 - 2, pillX + 9, y + height / 2 + 2, dot);
+                client.textRenderer.draw(matrices, enabled ? "ON" : "OFF", pillX + 13, textY, enabled ? 0xFFE8C9FF : 0xFF99939F);
+            } else {
+                int textX = x + Math.max(10, (width - client.textRenderer.getWidth(getMessage())) / 2);
+                client.textRenderer.draw(matrices, getMessage(), textX, textY, color);
+            }
         }
     }
 
@@ -63,10 +77,10 @@ public class VisualScreen extends Screen {
                 option(x,y+144,w,"CHEST ESP",NeiroxVisual.chestEsp,()->NeiroxVisual.chestEsp=!NeiroxVisual.chestEsp);
                 option(x+w+gap,y+144,w,"BED ESP",NeiroxVisual.bedEsp,()->NeiroxVisual.bedEsp=!NeiroxVisual.bedEsp);
                 option(x,y+192,w,"FURNACE ESP",NeiroxVisual.furnaceEsp,()->NeiroxVisual.furnaceEsp=!NeiroxVisual.furnaceEsp);
-                addButton(new ButtonWidget(x+w+gap,y+192,164,20,new LiteralText("RANGE: "+NeiroxVisual.espDistance+" BLOCKS"),
+                addButton(new NeonButton(x+w+gap,y+192,164,20,new LiteralText("RANGE: "+NeiroxVisual.espDistance+" BLOCKS"),
                     b->{NeiroxVisual.espDistance=NeiroxVisual.espDistance>=256?16:NeiroxVisual.espDistance+16;NeiroxVisual.saveConfig();init();}));
                 String[] colors = {"PURPLE", "CYAN", "GREEN"};
-                addButton(new ButtonWidget(x,y+220,340,20,new LiteralText("ESP COLOR: "+colors[NeiroxVisual.espColorMode]),
+                addButton(new NeonButton(x,y+220,340,20,new LiteralText("ESP COLOR: "+colors[NeiroxVisual.espColorMode]),
                     b->{NeiroxVisual.espColorMode=(NeiroxVisual.espColorMode+1)%3;NeiroxVisual.saveConfig();init();}));
                 option(x,y+248,340,"ESP THROUGH WALLS",NeiroxVisual.espThroughWalls,()->NeiroxVisual.espThroughWalls=!NeiroxVisual.espThroughWalls);
                 break;
@@ -79,17 +93,17 @@ public class VisualScreen extends Screen {
                 break;
             case 2:
                 option(x,y,w,"MOTION BLUR",NeiroxVisual.motionBlur,()->NeiroxVisual.motionBlur=!NeiroxVisual.motionBlur);
-                addButton(new ButtonWidget(x+w+gap,y,164,36,
+                addButton(new NeonButton(x+w+gap,y,164,36,
                     new LiteralText("INTENSITY: "+NeiroxVisual.motionBlurStrength+"%"),
                     b->{NeiroxVisual.motionBlurStrength=NeiroxVisual.motionBlurStrength>=90?0:NeiroxVisual.motionBlurStrength+10;NeiroxVisual.saveConfig();init();}));
                 option(x,y+48,w,"HIT PARTICLES",NeiroxVisual.hitParticles,()->NeiroxVisual.hitParticles=!NeiroxVisual.hitParticles);
                 option(x+w+gap,y+48,w,"HIT SOUND",NeiroxVisual.hitSound,()->NeiroxVisual.hitSound=!NeiroxVisual.hitSound);
                 option(x,y+96,w,"KILL EFFECT",NeiroxVisual.killEffect,()->NeiroxVisual.killEffect=!NeiroxVisual.killEffect);
                 option(x+w+gap,y+96,w,"HIT RANGE BUBBLE",NeiroxVisual.hitRange,()->NeiroxVisual.hitRange=!NeiroxVisual.hitRange);
-                addButton(new ButtonWidget(x,y+144,340,26,new LiteralText("HIT RANGE: "+NeiroxVisual.hitRangeRadius+" BLOCKS"),
+                addButton(new NeonButton(x,y+144,340,26,new LiteralText("HIT RANGE: "+NeiroxVisual.hitRangeRadius+" BLOCKS"),
                     b->{NeiroxVisual.hitRangeRadius=NeiroxVisual.hitRangeRadius>=8?2:NeiroxVisual.hitRangeRadius+1;NeiroxVisual.saveConfig();init();}));
                 String[] hitColors = {"PURPLE", "CYAN", "RED"};
-                addButton(new ButtonWidget(x,y+176,340,26,new LiteralText("HIT COLOR: "+hitColors[NeiroxVisual.hitColorMode]),
+                addButton(new NeonButton(x,y+176,340,26,new LiteralText("HIT COLOR: "+hitColors[NeiroxVisual.hitColorMode]),
                     b->{NeiroxVisual.hitColorMode=(NeiroxVisual.hitColorMode+1)%3;NeiroxVisual.saveConfig();init();}));
                 option(x,y+208,w,"PLAYER TRAILS",NeiroxVisual.trails,()->NeiroxVisual.trails=!NeiroxVisual.trails);
                 option(x+w+gap,y+208,w,"JUMP CIRCLES",NeiroxVisual.jumpCircles,()->NeiroxVisual.jumpCircles=!NeiroxVisual.jumpCircles);
@@ -108,8 +122,8 @@ public class VisualScreen extends Screen {
                 option(x,y,w,"REDUCE PARTICLES",NeiroxVisual.reduceParticles,()->NeiroxVisual.reduceParticles=!NeiroxVisual.reduceParticles);
                 option(x+w+gap,y,w,"FULLBRIGHT",NeiroxVisual.fullbright,()->NeiroxVisual.fullbright=!NeiroxVisual.fullbright);
                 option(x,y+48,w,"NO HURT CAMERA",NeiroxVisual.noHurtCamera,()->NeiroxVisual.noHurtCamera=!NeiroxVisual.noHurtCamera);
-                addButton(new ButtonWidget(x,y+96,340,28,new LiteralText("OPEN CONFIG PROFILES"),b->{activeTab=6;scrollOffset=0;init();}));
-                addButton(new ButtonWidget(x,y+136,340,28,new LiteralText("SAVE SETTINGS"),b->NeiroxVisual.saveConfig()));
+                addButton(new NeonButton(x,y+96,340,28,new LiteralText("OPEN CONFIG PROFILES"),b->{activeTab=6;scrollOffset=0;init();}));
+                addButton(new NeonButton(x,y+136,340,28,new LiteralText("SAVE SETTINGS"),b->NeiroxVisual.saveConfig()));
                 option(x,y+176,w,"INVENTORY HUD",NeiroxVisual.inventoryHud,()->NeiroxVisual.inventoryHud=!NeiroxVisual.inventoryHud);
                 option(x+w+gap,y+176,w,"KEYSTROKES",NeiroxVisual.keystrokesHud,()->NeiroxVisual.keystrokesHud=!NeiroxVisual.keystrokesHud);
                 option(x,y+224,w,"LOW HP ALERT",NeiroxVisual.lowHpHud,()->NeiroxVisual.lowHpHud=!NeiroxVisual.lowHpHud);
@@ -129,7 +143,7 @@ public class VisualScreen extends Screen {
                 option(x,y+192,w,"POTION HUD",NeiroxVisual.potionHud,()->NeiroxVisual.potionHud=!NeiroxVisual.potionHud);
                 option(x+w+gap,y+192,w,"SATURATION",NeiroxVisual.saturationHud,()->NeiroxVisual.saturationHud=!NeiroxVisual.saturationHud);
                 option(x,y+240,w,"TOTEM COUNTER",NeiroxVisual.totemHud,()->NeiroxVisual.totemHud=!NeiroxVisual.totemHud);
-                addButton(new ButtonWidget(x+w+gap,y+240,w,36,new LiteralText("EDIT HUD"),
+                addButton(new NeonButton(x+w+gap,y+240,w,36,new LiteralText("EDIT HUD"),
                     b->this.client.openScreen(new HudEditorScreen())));
                 break;
             case 6:
@@ -141,7 +155,7 @@ public class VisualScreen extends Screen {
             default:
                 break;
         }
-        addButton(new ButtonWidget(panelX+390,panelY+8,92,22,new LiteralText("CLOSE"),b->this.client.openScreen(null)));
+        addButton(new NeonButton(panelX+390,panelY+8,92,22,new LiteralText("CLOSE"),b->this.client.openScreen(null)));
     }
 
     private void bindControls(int x, int y) {
@@ -154,11 +168,11 @@ public class VisualScreen extends Screen {
             int col = local % 2, row = local / 2;
             int bx = x + col * 176, by = y + row * 39;
             String caption = NeiroxVisual.BIND_NAMES[index] + " : " + (listeningBind == index ? "PRESS KEY..." : NeiroxVisual.keyName(NeiroxVisual.bindKeys[index]));
-            addButton(new ButtonWidget(bx, by, 164, 33, new LiteralText(caption), b -> { listeningBind = index; selectedBind = index; init(); }));
+            addButton(new NeonButton(bx, by, 164, 33, new LiteralText(caption), b -> { listeningBind = index; selectedBind = index; init(); }));
         }
-        addButton(new ButtonWidget(x, y + 239, 164, 23, new LiteralText("PREVIOUS"), b -> { bindPage = Math.max(0, bindPage - 1); listeningBind = -1; init(); }));
-        addButton(new ButtonWidget(x + 176, y + 239, 164, 23, new LiteralText("NEXT"), b -> { bindPage = Math.min(pages - 1, bindPage + 1); listeningBind = -1; init(); }));
-        addButton(new ButtonWidget(x, y + 267, 340, 23, new LiteralText("CLEAR SELECTED BIND"), b -> { if (selectedBind >= 0) { NeiroxVisual.bindKeys[selectedBind] = 0; NeiroxVisual.saveConfig(); listeningBind = -1; selectedBind = -1; init(); } }));
+        addButton(new NeonButton(x, y + 239, 164, 23, new LiteralText("PREVIOUS"), b -> { bindPage = Math.max(0, bindPage - 1); listeningBind = -1; init(); }));
+        addButton(new NeonButton(x + 176, y + 239, 164, 23, new LiteralText("NEXT"), b -> { bindPage = Math.min(pages - 1, bindPage + 1); listeningBind = -1; init(); }));
+        addButton(new NeonButton(x, y + 267, 340, 23, new LiteralText("CLEAR SELECTED BIND"), b -> { if (selectedBind >= 0) { NeiroxVisual.bindKeys[selectedBind] = 0; NeiroxVisual.saveConfig(); listeningBind = -1; selectedBind = -1; init(); } }));
     }
 
     @Override
@@ -210,30 +224,30 @@ public class VisualScreen extends Screen {
         int visible = Math.min(4, Math.max(0, cfgs.size() - start));
         for (int i = 0; i < visible; i++) {
             String name = cfgs.get(start + i);
-            addButton(new ButtonWidget(x, y + i * 25, 340, 22,
+            addButton(new NeonButton(x, y + i * 25, 340, 22,
                 new LiteralText((name.equals(selectedCfg) ? "> " : "  ") + name),
                 b -> { selectedCfg = name; init(); }));
         }
         int navY = y + 104;
-        addButton(new ButtonWidget(x, navY, 164, 22, new LiteralText("< PREVIOUS"),
+        addButton(new NeonButton(x, navY, 164, 22, new LiteralText("< PREVIOUS"),
             b -> { cfgPage = Math.max(0, cfgPage - 1); init(); }));
-        addButton(new ButtonWidget(x + 176, navY, 164, 22, new LiteralText("NEXT >"),
+        addButton(new NeonButton(x + 176, navY, 164, 22, new LiteralText("NEXT >"),
             b -> { cfgPage = Math.min(pageCount - 1, cfgPage + 1); init(); }));
         int actionY = y + 133;
-        addButton(new ButtonWidget(x, actionY, 164, 27, new LiteralText("CREATE CFG"),
+        addButton(new NeonButton(x, actionY, 164, 27, new LiteralText("CREATE CFG"),
             b -> { String created = NeiroxVisual.createCfg(); if (created != null) { selectedCfg = created; cfgPage = Math.max(0, (NeiroxVisual.listCfgs().size() - 1) / 4); } init(); }));
-        addButton(new ButtonWidget(x + 176, actionY, 164, 27, new LiteralText("SAVE SELECTED"),
+        addButton(new NeonButton(x + 176, actionY, 164, 27, new LiteralText("SAVE SELECTED"),
             b -> { if (selectedCfg != null) NeiroxVisual.saveCfg(selectedCfg); init(); }));
-        addButton(new ButtonWidget(x, actionY + 35, 164, 27, new LiteralText("LOAD SELECTED"),
+        addButton(new NeonButton(x, actionY + 35, 164, 27, new LiteralText("LOAD SELECTED"),
             b -> { if (selectedCfg != null) { NeiroxVisual.loadCfg(selectedCfg); init(); } }));
-        addButton(new ButtonWidget(x + 176, actionY + 35, 164, 27, new LiteralText("SAVE SETTINGS"),
+        addButton(new NeonButton(x + 176, actionY + 35, 164, 27, new LiteralText("SAVE SETTINGS"),
             b -> NeiroxVisual.saveConfig()));
-        addButton(new ButtonWidget(x, actionY + 70, 340, 24, new LiteralText("PROFILE FOLDER: .minecraft/cfg"),
+        addButton(new NeonButton(x, actionY + 70, 340, 24, new LiteralText("PROFILE FOLDER: .minecraft/cfg"),
             b -> {})).active = false;
     }
 
     private void option(int x,int y,int w,String name,boolean enabled,Runnable action) {
-        addButton(new ButtonWidget(x,y,w,36,new LiteralText(name+"  ["+(enabled?"ON":"OFF")+"]"),
+        addButton(new NeonButton(x,y,w,36,new LiteralText(name+"  ["+(enabled?"ON":"OFF")+"]"),
             b->{action.run();NeiroxVisual.saveConfig();init();}));
     }
 
@@ -250,8 +264,8 @@ public class VisualScreen extends Screen {
         fill(matrices,x+1,y+1,right-1,y+39,0xFF17131F);
         fill(matrices,x+130,y+42,x+131,bottom-12,0xFF30213F);
         textRenderer.draw(matrices,"NEIROX",x+16,y+10,0xFFFFFFFF);
-        textRenderer.draw(matrices,"VISUAL",x+75,y+10,0xFFB36BFF);
-        textRenderer.draw(matrices,TABS[activeTab],x+145,y+17,0xFFB36BFF);
+        textRenderer.draw(matrices,"VISUAL",x+75,y+10,0xFFB36BFF);\n        fill(matrices,right-92,y+13,right-82,y+23,0xFFB36BFF);\n        textRenderer.draw(matrices,"ACTIVE",right-76,y+15,0xFFBFA6D6);
+        textRenderer.draw(matrices,TABS[activeTab],x+145,y+17,0xFFB36BFF);\n        fill(matrices,x+142,y+32,right-12,y+33,0xFF292033);
         if (activeTab == 6) {
             textRenderer.draw(matrices,"SAVED PROFILES",x+143,y+38,0xFFB36BFF);
             if (NeiroxVisual.listCfgs().isEmpty()) textRenderer.draw(matrices,"No profiles yet - press SAVE CFG",x+143,y+82,0xFF9995A3);
