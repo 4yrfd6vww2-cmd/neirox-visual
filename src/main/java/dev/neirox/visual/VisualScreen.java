@@ -2,6 +2,7 @@ package dev.neirox.visual;
 
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
 import java.util.List;
@@ -16,6 +17,25 @@ public class VisualScreen extends Screen {
     private int selectedBind = -1;
     private int scrollOffset = 0;
 
+    private static final class NeonButton extends ButtonWidget {
+        NeonButton(int x, int y, int width, int height, LiteralText message, PressAction action) {
+            super(x, y, width, height, message, action);
+        }
+
+        @Override
+        public void renderButton(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+            boolean hover = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
+            int background = !active ? 0xFF17151D : (hover ? 0xFF30213F : 0xFF211B2B);
+            fill(matrices, x, y, x + width, y + height, background);
+            fill(matrices, x, y, x + 2, y + height, active ? 0xFF9B55E8 : 0xFF51465C);
+            if (hover) fill(matrices, x + 2, y + height - 2, x + width, y + height, 0xFFB36BFF);
+            int color = !active ? 0xFF77717F : (hover ? 0xFFFFFFFF : 0xFFE2D9EC);
+            net.minecraft.client.MinecraftClient client = MinecraftClient.getInstance();
+            int textX = x + Math.max(7, (width - client.textRenderer.getWidth(getMessage())) / 2);
+            client.textRenderer.draw(matrices, getMessage(), textX, y + (height - 8) / 2, color);
+        }
+    }
+
     protected VisualScreen() { super(new LiteralText("NEIROX VISUAL")); }
 
     @Override
@@ -26,7 +46,7 @@ public class VisualScreen extends Screen {
         int sideX = panelX + 12, tabY = panelY + 48;
         for (int i = 0; i < TABS.length; i++) {
             final int tab = i;
-            addButton(new ButtonWidget(sideX, tabY + i * 31, 112, 25,
+            addButton(new NeonButton(sideX, tabY + i * 31, 112, 25,
                 new LiteralText((activeTab == i ? "> " : "  ") + TABS[i]),
                 b -> { activeTab = tab; scrollOffset = 0; init(); }));
         }
@@ -221,7 +241,12 @@ public class VisualScreen extends Screen {
     public void render(MatrixStack matrices,int mouseX,int mouseY,float delta) {
         renderBackground(matrices);
         int x=width/2-245,y=height/2-175,right=x+490,bottom=y+350;
+        fill(matrices,0,0,width,height,0x6605000B);
+        fill(matrices,x-2,y-2,right+2,bottom+2,0xFF8A45C8);
         fill(matrices,x,y,right,bottom,0xF20D0D13);
+        fill(matrices,x+2,y+42,x+128,bottom-2,0xFF121019);
+        fill(matrices,x+132,y+42,right-2,bottom-2,0xFF100E16);
+        fill(matrices,x+132,y+41,right-2,y+42,0xFF6D3B91);
         fill(matrices,x+1,y+1,right-1,y+39,0xFF17131F);
         fill(matrices,x+130,y+42,x+131,bottom-12,0xFF30213F);
         textRenderer.draw(matrices,"NEIROX",x+16,y+10,0xFFFFFFFF);
